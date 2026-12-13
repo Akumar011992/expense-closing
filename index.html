@@ -1,0 +1,5265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Trip Money Tracker V8</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f4f6f9;
+    color:#17202a;
+}
+
+header{
+    background:linear-gradient(135deg,#111827,#2563eb);
+    color:white;
+    padding:18px;
+    position:sticky;
+    top:0;
+    z-index:20;
+}
+
+header h1{
+    margin:0;
+    font-size:22px;
+}
+
+header p{
+    margin:5px 0 0;
+    font-size:12px;
+    opacity:.85;
+}
+
+.container{
+    max-width:950px;
+    margin:auto;
+    padding:14px;
+}
+
+.nav{
+    display:flex;
+    gap:7px;
+    overflow-x:auto;
+    padding:10px 0;
+    scrollbar-width:none;
+}
+
+.nav::-webkit-scrollbar{
+    display:none;
+}
+
+.nav button{
+    border:0;
+    background:white;
+    padding:10px 13px;
+    border-radius:10px;
+    white-space:nowrap;
+    box-shadow:0 2px 7px #0001;
+    font-weight:bold;
+}
+
+.nav button.active{
+    background:#2563eb;
+    color:white;
+}
+
+.tab{
+    display:none;
+}
+
+.tab.active{
+    display:block;
+}
+
+.card{
+    background:white;
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:14px;
+    box-shadow:0 3px 12px #00000012;
+}
+
+.card h2,
+.card h3,
+.card h4{
+    margin-top:0;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+@media(max-width:600px){
+    .grid{
+        grid-template-columns:1fr;
+    }
+}
+
+input,
+select,
+textarea{
+    width:100%;
+    padding:11px;
+    border:1px solid #d1d5db;
+    border-radius:9px;
+    margin-top:5px;
+    margin-bottom:10px;
+    background:white;
+    font-size:14px;
+}
+
+textarea{
+    min-height:75px;
+}
+
+label{
+    font-size:12px;
+    font-weight:bold;
+    color:#374151;
+}
+
+button{
+    cursor:pointer;
+}
+
+.btn{
+    border:0;
+    padding:11px 14px;
+    border-radius:9px;
+    font-weight:bold;
+}
+
+.primary{
+    background:#2563eb;
+    color:white;
+}
+
+.success{
+    background:#16a34a;
+    color:white;
+}
+
+.warning{
+    background:#f59e0b;
+    color:white;
+}
+
+.danger{
+    background:#dc2626;
+    color:white;
+}
+
+.dark{
+    background:#111827;
+    color:white;
+}
+
+.light{
+    background:#e5e7eb;
+    color:#111;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+}
+
+@media(min-width:650px){
+    .stats{
+        grid-template-columns:repeat(4,1fr);
+    }
+}
+
+.stat{
+    background:white;
+    padding:14px;
+    border-radius:14px;
+    box-shadow:0 2px 9px #0001;
+}
+
+.stat small{
+    display:block;
+    color:#6b7280;
+}
+
+.stat strong{
+    display:block;
+    margin-top:6px;
+    font-size:19px;
+}
+
+.item{
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:10px;
+}
+
+.item-title{
+    font-weight:bold;
+    font-size:15px;
+}
+
+.muted{
+    color:#6b7280;
+    font-size:12px;
+}
+
+.amount{
+    font-size:18px;
+    font-weight:bold;
+}
+
+.green{
+    color:#15803d;
+}
+
+.red{
+    color:#dc2626;
+}
+
+.blue{
+    color:#1d4ed8;
+}
+
+.orange{
+    color:#c2410c;
+}
+
+.badge{
+    display:inline-block;
+    padding:4px 7px;
+    border-radius:6px;
+    font-size:11px;
+    background:#eef2ff;
+    color:#3730a3;
+    margin:2px;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+}
+
+.hidden{
+    display:none!important;
+}
+
+hr{
+    border:0;
+    border-top:1px solid #e5e7eb;
+    margin:14px 0;
+}
+
+.notice{
+    padding:11px;
+    border-radius:10px;
+    background:#eff6ff;
+    border-left:4px solid #2563eb;
+    font-size:13px;
+}
+
+.successBox{
+    padding:14px;
+    border-radius:12px;
+    background:#f0fdf4;
+    border-left:5px solid #16a34a;
+}
+
+.warningBox{
+    padding:14px;
+    border-radius:12px;
+    background:#fff7ed;
+    border-left:5px solid #f59e0b;
+}
+
+.dangerBox{
+    padding:14px;
+    border-radius:12px;
+    background:#fef2f2;
+    border-left:5px solid #dc2626;
+}
+
+.settle-box{
+    background:#f8fafc;
+    border-radius:12px;
+    padding:12px;
+    margin-top:10px;
+}
+
+.big{
+    font-size:25px;
+    font-weight:bold;
+}
+
+.history-card{
+    border-left:5px solid #2563eb;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+}
+
+th,
+td{
+    padding:8px;
+    border-bottom:1px solid #e5e7eb;
+    text-align:left;
+}
+
+.approval-row{
+    background:white;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:9px;
+    cursor:grab;
+}
+
+.approval-row.dragging{
+    opacity:.45;
+}
+
+.drag-handle{
+    font-size:22px;
+    color:#9ca3af;
+    padding-right:10px;
+}
+
+.approval-category{
+    font-weight:bold;
+}
+
+.rate-input{
+    margin:0;
+}
+
+.approval-grid{
+    display:grid;
+    grid-template-columns:35px 1fr 130px;
+    gap:10px;
+    align-items:center;
+}
+
+@media(max-width:600px){
+    .approval-grid{
+        grid-template-columns:30px 1fr;
+    }
+
+    .approval-grid .rate-box{
+        grid-column:2;
+    }
+}
+
+.final-number{
+    font-size:30px;
+    font-weight:bold;
+    margin:5px 0;
+}
+
+.footer{
+    text-align:center;
+    color:#6b7280;
+    font-size:11px;
+    padding:25px 0;
+}
+.grp{margin:22px 2px 10px;font-size:14px;letter-spacing:.6px;color:#2563eb;border-bottom:2px solid #2563eb33;padding-bottom:6px;scroll-margin-top:90px}.navgrp{align-self:center;font-size:11px;font-weight:bold;color:#6b7280;padding:0 3px;white-space:nowrap}details.card summary{padding:2px}
+</style>
+</head>
+
+<body>
+
+<header>
+    <select id="langSel" style="position:absolute;top:12px;right:12px;width:auto;margin:0;padding:6px;font-size:13px"></select>
+    <h1>💰 Trip Money Tracker V8</h1>
+    <p>Approval • Expenses • Advance • Claim • Settlement • Final Balance</p>
+</header>
+
+<div class="container">
+
+<div class="nav">
+    <button class="active" onclick="showTab('dashboard',this)">Dashboard</button>
+    <button onclick="showTab('daily',this)">Daily / Monthly</button>
+    <span class="navgrp">🧳 Trip ▸</span>
+    <button onclick="showTab('approval',this)">Auto Approval</button>
+    <button onclick="showTab('expenses',this)">Expenses</button>
+    <button onclick="showTab('advance',this)">Advance & Funds</button>
+    <button onclick="showTab('settlement',this)">Who Owes Whom</button>
+    <button onclick="showTab('claim',this)">Company Claim</button>
+    <span class="navgrp">📁 More ▸</span>
+    <button onclick="showTab('history',this)">Trip History</button>
+    <button onclick="showTab('about',this)">About</button>
+</div>
+
+
+<!-- =====================================================
+     DASHBOARD
+===================================================== -->
+
+<section id="dashboard" class="tab active">
+<div style="display:flex;gap:8px;margin-bottom:6px">
+<button class="btn light" style="flex:1" onclick="jump('grpTrip')">🧳 Trip</button>
+<button class="btn light" style="flex:1" onclick="jump('grpDaily')">📅 Daily / Monthly</button>
+</div>
+<h2 class="grp" id="grpTrip">🧳 Trip</h2>
+<div class="card">
+
+    <h2>Trip / Site Details</h2>
+
+    <div class="grid">
+
+        <div>
+            <label>Trip / Site Name</label>
+            <input id="tripName"
+                   placeholder="Example: Delhi Site Visit">
+        </div>
+
+        <div>
+            <label>Site Visit Start Date</label>
+            <input id="tripStart" type="date">
+        </div>
+
+        <div>
+            <label>Site Visit End Date</label>
+            <input id="tripEnd" type="date">
+        </div>
+
+        <div>
+            <label>Total Site Days</label>
+            <input id="tripDays"
+                   readonly
+                   placeholder="Auto">
+        </div>
+
+    </div>
+
+    <button class="btn primary"
+            onclick="saveTripInfo()">
+        Save Site Details
+    </button>
+
+    <div id="dayInfo"
+         style="margin-top:10px"></div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>Participants</h2>
+
+    <div class="grid">
+
+        <div>
+            <label>Participant Name</label>
+            <input id="participantName"
+                   placeholder="Example: Rahul">
+        </div>
+
+        <div style="display:flex;align-items:end">
+            <button class="btn primary"
+                    onclick="addParticipant()">
+                + Add Participant
+            </button>
+        </div>
+
+    </div>
+
+    <div id="participantList"></div>
+
+</div>
+
+
+<div class="stats">
+
+    <div class="stat">
+        <small>Total Actual Expense</small>
+        <strong id="dashTotal">₹0</strong>
+    </div>
+
+    <div class="stat">
+        <small>Auto Approved</small>
+        <strong id="dashApproved">₹0</strong>
+    </div>
+
+    <div class="stat">
+        <small>Manager Advance</small>
+        <strong id="dashAdvance">₹0</strong>
+    </div>
+
+    <div class="stat">
+        <small>My Pocket</small>
+        <strong id="dashPocket">₹0</strong>
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>📋 Quick Financial Position</h2>
+
+    <div id="moneyPosition"></div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>🤝 Who Owes Whom</h2>
+
+    <div id="dashboardSettlement"></div>
+
+    <button class="btn primary"
+            onclick="goSettlement()">
+        Open Full Settlement
+    </button>
+
+</div>
+
+
+<div class="card">
+
+    <h2>💰 Final Amount Preview</h2>
+
+    <div id="dashboardFinal"></div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>⚠️ Complete Trip</h2>
+
+    <p class="muted">
+        Trip complete karne par current trip ki complete copy
+        Trip History mein save ho jayegi.
+    </p>
+
+    <button class="btn success"
+            onclick="completeTrip()">
+        Complete Trip & Save Final Closing
+    </button>
+
+</div>
+
+
+<h2 class="grp" id="grpDaily">📅 Daily / Monthly</h2>
+<div class="card">
+    <div class="row"><h2 style="margin:0">📅 This Month</h2><span class="muted" id="dashMonthLbl"></span></div>
+    <div class="stats" id="dashMonthStats" style="margin:12px 0"></div>
+    <h4>Recent Entries</h4><div id="dashRecent"></div>
+    <button class="btn primary" onclick="goDaily()">Open Daily / Monthly</button>
+</div>
+<details class="card"><summary style="font-weight:bold;cursor:pointer">📖 How to use (tab by tab)</summary><ol style="line-height:1.7;padding-left:20px"><li>Dashboard – first set the trip name, dates and people; see trip and monthly totals together.</li><li>Daily / Monthly – add daily expense, income or salary and see month-wise totals.</li><li>Auto Approval – enter the company's per-day approved rates for each category.</li><li>Expenses – add every trip expense: who paid, funding source and who shares it.</li><li>Advance & Funds – record the manager advance you received; see used and remaining cash.</li><li>Who Owes Whom – see who should pay whom and record the actual payments.</li><li>Company Claim – check the calculated claim; enter the amount received and returned.</li><li>Trip History – after "Complete Trip" the full closing is saved here; backup and import are also here.</li><li>About – credits and links.</li></ol></details>
+</section>
+
+
+<!-- =====================================================
+     AUTO APPROVAL
+===================================================== -->
+
+<section id="approval" class="tab">
+
+<div class="card">
+
+    <h2>📋 Auto Approval / Company Rates</h2>
+
+    <div class="notice">
+
+        Enter the company's per-day approved rate. The total approval is calculated automatically after you select the Site Start and End Date on the Dashboard.
+
+        <br><br>
+
+        Example:
+        Hotel ₹1500/day × 4 days = ₹6000.
+
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>📅 Site Visit Period</h2>
+
+    <div class="grid">
+
+        <div>
+            <label>Start Date</label>
+            <input id="approvalStart"
+                   type="date"
+                   onchange="syncApprovalDates()">
+        </div>
+
+        <div>
+            <label>End Date</label>
+            <input id="approvalEnd"
+                   type="date"
+                   onchange="syncApprovalDates()">
+        </div>
+
+        <div>
+            <label>Calculated Days</label>
+            <input id="approvalDays"
+                   readonly>
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>💵 Daily Approved Rates</h2>
+
+    <p class="muted">
+        Drag & Drop karke category ka order change kar sakte ho.
+    </p>
+
+    <div id="approvalRows"></div>
+
+    <button class="btn primary"
+            onclick="saveApprovalRates()">
+        Save Approval Rates
+    </button>
+
+</div>
+
+
+<div class="card">
+
+    <h2>📊 Approval vs Actual</h2>
+
+    <div id="approvalComparison"></div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>💰 Approval Summary</h2>
+
+    <div id="approvalSummary"></div>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+     EXPENSES
+===================================================== -->
+
+<section id="expenses" class="tab">
+
+<div class="card">
+
+    <h2>➕ Add Actual Expense</h2>
+
+    <div class="grid">
+
+        <div>
+            <label>Date</label>
+            <input id="expDate" type="date">
+        </div>
+
+        <div>
+            <label>Category</label>
+
+            <select id="expCategory">
+                <option value="Food">Food</option>
+                <option value="Hotel">Hotel</option>
+                <option value="Travel">Travel</option>
+                <option value="Convenience">Convenience</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Description</label>
+            <input id="expDescription"
+                   placeholder="Example: Dinner">
+        </div>
+
+        <div>
+            <label>Calculation</label>
+
+            <select id="expCalc"
+                    onchange="updateCalcFields()">
+
+                <option value="total">
+                    Total Amount
+                </option>
+
+                <option value="quantity">
+                    Rate × Quantity
+                </option>
+
+                <option value="days">
+                    Rate × Days
+                </option>
+
+            </select>
+        </div>
+
+        <div id="totalField">
+
+            <label>Total Amount</label>
+
+            <input id="expTotal"
+                   type="number"
+                   placeholder="0">
+
+        </div>
+
+        <div id="rateField"
+             class="hidden">
+
+            <label>Rate</label>
+
+            <input id="expRate"
+                   type="number"
+                   placeholder="0">
+
+        </div>
+
+        <div id="quantityField"
+             class="hidden">
+
+            <label>Quantity / Days</label>
+
+            <input id="expQuantity"
+                   type="number"
+                   value="1">
+
+        </div>
+
+        <div>
+
+            <label>Paid By</label>
+
+            <select id="expPaidBy"></select>
+
+        </div>
+
+        <div>
+
+            <label>Funding Source</label>
+
+            <select id="expFunding">
+
+                <option value="manager">
+                    Manager Advance
+                </option>
+
+                <option value="pocket">
+                    My Pocket
+                </option>
+
+                <option value="company">
+                    Company Direct
+                </option>
+
+                <option value="other">
+                    Other Participant
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <label>Shared With</label>
+
+    <div id="sharedWith"></div>
+
+    <button class="btn primary"
+            onclick="addExpense()">
+        Add Expense
+    </button>
+
+</div>
+
+
+<div class="card">
+
+    <h2>🧾 My Spending Details</h2>
+
+    <div id="expenseList"></div>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+     ADVANCE
+===================================================== -->
+
+<section id="advance" class="tab">
+
+<div class="card">
+
+    <h2>💵 Manager Advance / Funds</h2>
+
+    <div class="grid">
+
+        <div>
+            <label>Date</label>
+            <input id="advDate" type="date">
+        </div>
+
+        <div>
+            <label>Amount</label>
+            <input id="advAmount"
+                   type="number">
+        </div>
+
+        <div>
+            <label>Source</label>
+            <input id="advSource"
+                   value="Manager">
+        </div>
+
+        <div>
+            <label>Description</label>
+            <input id="advDescription"
+                   placeholder="Advance received">
+        </div>
+
+    </div>
+
+    <button class="btn primary"
+            onclick="addAdvance()">
+        Add Advance
+    </button>
+
+</div>
+
+
+<div class="card">
+
+    <h2>Advance Summary</h2>
+
+    <div id="advanceSummary"></div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>Advance Ledger</h2>
+
+    <div id="advanceList"></div>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+     SETTLEMENT
+===================================================== -->
+
+<section id="settlement" class="tab">
+
+<div class="card">
+
+    <h2>🤝 Who Owes Whom</h2>
+
+    <div class="notice">
+
+        Example:
+
+        <br><br>
+
+        ₹3000 hotel,
+        Me + Rahul shared.
+
+        <br>
+
+        Per person = ₹1500.
+
+        <br><br>
+
+        Rahul ne ₹3000 pay kiya:
+        <b>Me → Rahul ₹1500</b>
+
+        <br><br>
+
+        Maine ₹3000 pay kiya:
+        <b>Rahul → Me ₹1500</b>
+
+    </div>
+
+    <div id="settlementSummary"></div>
+
+</div>
+
+
+<div class="card">
+
+    <h2>💸 Record Actual Settlement</h2>
+
+    <div class="grid">
+
+        <div>
+            <label>Date</label>
+            <input id="setDate"
+                   type="date">
+        </div>
+
+        <div>
+            <label>From</label>
+            <select id="setFrom"></select>
+        </div>
+
+        <div>
+            <label>To</label>
+            <select id="setTo"></select>
+        </div>
+
+        <div>
+            <label>Amount</label>
+            <input id="setAmount"
+                   type="number">
+        </div>
+
+        <div>
+            <label>Note</label>
+            <input id="setNote"
+                   placeholder="Settlement paid">
+        </div>
+
+    </div>
+
+    <button class="btn success"
+            onclick="addSettlement()">
+        Record Settlement
+    </button>
+
+</div>
+
+
+<div class="card">
+
+    <h2>Settlement History</h2>
+
+    <div id="settlementList"></div>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+     CLAIM
+===================================================== -->
+
+<section id="claim" class="tab">
+
+<div class="card">
+
+    <h2>🏢 Company Claim</h2>
+
+    <div class="notice">
+
+        Auto Approval ke according eligible amount yahan
+        automatically calculate hoga.
+
+        Actual expense agar approval se kam hai,
+        claim actual eligible expense ke according hoga.
+
+    </div>
+
+    <div class="grid">
+
+        <div>
+            <label>Company Claim Amount</label>
+            <input id="claimAmount"
+                   type="number">
+        </div>
+
+        <div>
+            <label>Claim Already Received</label>
+            <input id="claimReceived"
+                   type="number">
+        </div>
+
+        <div>
+            <label>Manager Advance Returned</label>
+            <input id="managerReturned"
+                   type="number">
+        </div>
+
+        <div>
+            <label>Claim Note</label>
+            <input id="claimNote">
+        </div>
+
+    </div>
+
+    <button class="btn primary"
+            onclick="saveClaim()">
+        Save Claim Details
+    </button>
+
+</div>
+
+
+<div class="card">
+
+    <h2>Final Financial Position</h2>
+
+    <div id="claimSummary"></div>
+
+</div>
+
+</section>
+
+
+<!-- =====================================================
+     HISTORY
+===================================================== -->
+
+<section id="history" class="tab">
+
+<div class="card">
+
+    <h2>📚 Completed Trip History</h2>
+
+    <div id="historyList"></div>
+
+</div>
+
+
+<div class="card">
+
+    <h3>💾 Backup</h3>
+
+    <p class="muted">
+        Phone change ya app reinstall se pehle backup export karna
+        recommended hai.
+    </p>
+
+    <button class="btn primary"
+            onclick="exportBackup()">
+        Export Backup
+    </button>
+
+    <button class="btn light"
+            onclick="importBackup()">
+        Import Backup
+    </button>
+
+</div>
+
+</section>
+
+
+<section id="daily" class="tab">
+<div class="card"><h2>📅 Daily / Monthly Expense</h2>
+<div class="grid">
+<div><label>Type</label><select id="dType"><option value="Expense">Expense</option><option value="Income">Income</option><option value="Salary">Salary</option></select></div>
+<div><label>Amount</label><input id="dAmount" type="number" min="0" inputmode="decimal"></div>
+<div><label>Category</label><select id="dCat"></select></div>
+<div><label>Date</label><input id="dDate" type="date"></div>
+</div>
+<label>Note</label><input id="dNote" placeholder="Example: Groceries">
+<button class="btn success" onclick="addDaily()">Add Entry</button></div>
+<div class="card"><label>Month</label><input id="dMonth" type="month" onchange="renderDaily()"><div class="stats" id="dStats"></div></div>
+<div class="card"><h3>Category Summary</h3><div id="dCatSum"></div></div>
+<div class="card"><h3>Entries</h3><div id="dList"></div></div>
+<div class="card"><h3>Monthly Summary</h3><div id="dMonthly"></div></div>
+</section>
+<section id="about" class="tab">
+<div class="card" style="text-align:center;line-height:2">
+<h2>ℹ️ About</h2>
+<div class="muted">Free & open source (MIT)</div>
+<div>Made by <b>Azad Kumar</b></div>
+<div><a href="https://github.com/Akumar011992" target="_blank" rel="noopener">GitHub: Akumar011992</a></div>
+<div><a href="https://instagram.com/ak_demon001" target="_blank" rel="noopener">Instagram: @ak_demon001</a></div>
+<hr>
+<div>If you like this project, please give credits ⭐</div>
+<div class="muted">Please keep the credits when you share or modify this project.</div><br>
+<button class="btn primary" onclick="window.open('https://github.com/Akumar011992/expense-closing','_blank')">⭐ Star on GitHub</button>
+<br><br><button class="btn success" onclick="window.open('https://instagram.com/ak_demon001','_blank')">📸 Follow on Instagram</button>
+</div></section>
+
+<div class="footer">
+    Trip Money Tracker V8 • Offline First • All data stored on this device
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   STORAGE
+========================================================= */
+
+const STORAGE_KEY="tripMoneyTrackerV8";
+
+const OLD_KEYS=[
+    "tripMoneyTrackerV7",
+    "tripMoneyTrackerV6",
+    "tripMoneyTrackerV5"
+];
+
+
+/* =========================================================
+   DEFAULT DATA
+========================================================= */
+
+const DEFAULT_CATEGORIES=[
+    {
+        id:"Hotel",
+        name:"Hotel",
+        rate:0
+    },
+    {
+        id:"Food",
+        name:"Food",
+        rate:0
+    },
+    {
+        id:"Travel",
+        name:"Travel",
+        rate:0
+    },
+    {
+        id:"Convenience",
+        name:"Convenience",
+        rate:0
+    },
+    {
+        id:"Other",
+        name:"Other",
+        rate:0
+    }
+];
+
+
+function createDefaultData(){
+
+    return {
+
+        current:{
+
+            tripName:"",
+            startDate:"",
+            endDate:"",
+
+            participants:["Me"],
+
+            approval:{
+                categories:
+                    JSON.parse(JSON.stringify(DEFAULT_CATEGORIES))
+            },
+
+            expenses:[],
+
+            advances:[],
+
+            settlements:[],
+
+            claim:{
+                amount:0,
+                received:0,
+                managerReturned:0,
+                note:""
+            }
+
+        },
+
+        history:[]
+
+    };
+}
+
+
+let data=createDefaultData();
+
+
+/* =========================================================
+   LOAD
+========================================================= */
+
+function loadData(){
+
+    let saved=
+        localStorage.getItem(STORAGE_KEY);
+
+    if(saved){
+
+        try{
+
+            data=JSON.parse(saved);
+
+            normalizeData();
+
+            return;
+
+        }catch(e){}
+
+    }
+
+
+    for(let key of OLD_KEYS){
+
+        let old=
+            localStorage.getItem(key);
+
+        if(old){
+
+            try{
+
+                data=JSON.parse(old);
+
+                normalizeData();
+
+                saveData();
+
+                return;
+
+            }catch(e){}
+
+        }
+
+    }
+
+
+    saveData();
+
+}
+
+
+/* =========================================================
+   NORMALIZE
+========================================================= */
+
+function normalizeData(){
+
+    if(!data.current)
+        data.current={};
+
+    if(!Array.isArray(data.history))
+        data.history=[];
+
+    if(!Array.isArray(data.current.participants))
+        data.current.participants=["Me"];
+
+    if(!data.current.participants.includes("Me"))
+        data.current.participants.unshift("Me");
+
+    if(!Array.isArray(data.current.expenses))
+        data.current.expenses=[];
+
+    if(!Array.isArray(data.current.advances))
+        data.current.advances=[];
+
+    if(!Array.isArray(data.current.settlements))
+        data.current.settlements=[];
+
+    if(!data.current.claim){
+
+        data.current.claim={
+            amount:0,
+            received:0,
+            managerReturned:0,
+            note:""
+        };
+
+    }
+
+    if(!data.current.approval){
+
+        data.current.approval={
+            categories:
+                JSON.parse(
+                    JSON.stringify(DEFAULT_CATEGORIES)
+                )
+        };
+
+    }
+
+
+    /*
+       V7/V6 migration:
+       If approval categories do not exist,
+       create them.
+    */
+
+    if(
+        !Array.isArray(
+            data.current.approval.categories
+        )
+    ){
+
+        data.current.approval.categories=
+            JSON.parse(
+                JSON.stringify(DEFAULT_CATEGORIES)
+            );
+
+    }
+
+
+    /*
+       Make sure all current categories exist.
+    */
+
+    let existing=
+        data.current.approval.categories;
+
+    DEFAULT_CATEGORIES.forEach(def=>{
+
+        if(!existing.some(x=>x.id===def.id)){
+
+            existing.push({
+                id:def.id,
+                name:def.name,
+                rate:0
+            });
+
+        }
+
+    });
+
+
+    data.current.approval.categories=
+        existing.map(x=>({
+
+            id:x.id,
+            name:x.name||x.id,
+            rate:Number(x.rate||0)
+
+        }));
+
+
+    if(!data.current.tripName)
+        data.current.tripName="";
+
+    if(!data.current.startDate)
+        data.current.startDate="";
+
+    if(!data.current.endDate)
+        data.current.endDate="";
+
+}
+
+
+/* =========================================================
+   SAVE
+========================================================= */
+
+function saveData(){
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(data)
+    );
+
+}
+
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+function money(n){
+
+    return "₹"+Number(n||0).toLocaleString(
+        "en-IN",
+        {
+            maximumFractionDigits:2
+        }
+    );
+
+}
+
+
+function esc(s){
+
+    return String(s??"")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;");
+
+}
+
+
+function today(){
+
+    return new Date()
+        .toISOString()
+        .slice(0,10);
+
+}
+
+
+function participants(){
+
+    return data.current.participants||["Me"];
+
+}
+
+
+/* =========================================================
+   DAYS
+========================================================= */
+
+function calculateDays(start,end){
+
+    if(!start || !end)
+        return 0;
+
+    let s=new Date(start+"T00:00:00");
+    let e=new Date(end+"T00:00:00");
+
+    if(e<s)
+        return 0;
+
+    return Math.floor(
+        (e-s)/(1000*60*60*24)
+    )+1;
+
+}
+
+
+function tripDays(){
+
+    return calculateDays(
+        data.current.startDate,
+        data.current.endDate
+    );
+
+}
+
+
+/* =========================================================
+   EXPENSE AMOUNT
+========================================================= */
+
+function expenseAmount(e){
+
+    if(e.calc==="quantity" ||
+       e.calc==="days"){
+
+        return Number(e.rate||0)*
+               Number(e.quantity||0);
+
+    }
+
+    return Number(e.total||0);
+
+}
+
+
+function totalExpense(){
+
+    return data.current.expenses.reduce(
+        (sum,e)=>sum+expenseAmount(e),
+        0
+    );
+
+}
+
+
+function categoryActual(category){
+
+    return data.current.expenses
+        .filter(e=>e.category===category)
+        .reduce(
+            (sum,e)=>sum+expenseAmount(e),
+            0
+        );
+
+}
+
+
+/* =========================================================
+   APPROVAL
+========================================================= */
+
+function approvalDays(){
+
+    return tripDays();
+
+}
+
+
+function approvalTotal(){
+
+    let days=approvalDays();
+
+    return data.current.approval.categories
+        .reduce(
+            (sum,c)=>
+                sum+
+                Number(c.rate||0)*days,
+            0
+        );
+
+}
+
+
+function categoryApproval(category){
+
+    let c=
+        data.current.approval.categories
+            .find(x=>x.id===category);
+
+    if(!c)
+        return 0;
+
+    return Number(c.rate||0)*approvalDays();
+
+}
+
+
+function actualEligibleForClaim(){
+
+    /*
+       Company claim is based on actual eligible
+       expense, not unused approval money.
+
+       Company Direct expenses are already paid by
+       company and therefore excluded.
+
+       Other participant payments are still actual
+       trip expenses, but settlement is handled separately.
+    */
+
+    return data.current.expenses
+        .filter(e=>e.funding!=="company")
+        .reduce(
+            (sum,e)=>sum+expenseAmount(e),
+            0
+        );
+
+}
+
+
+function totalApproved(){
+
+    return approvalTotal();
+
+}
+
+
+function approvalSaving(){
+
+    return totalApproved()-totalExpense();
+
+}
+
+
+/* =========================================================
+   FUNDING
+========================================================= */
+
+function advanceReceived(){
+
+    return data.current.advances
+        .reduce(
+            (sum,a)=>sum+Number(a.amount||0),
+            0
+        );
+
+}
+
+
+function advanceUsed(){
+
+    return data.current.expenses
+        .filter(e=>e.funding==="manager")
+        .reduce(
+            (sum,e)=>sum+expenseAmount(e),
+            0
+        );
+
+}
+
+
+function managerCashRemaining(){
+
+    return advanceReceived()-
+           advanceUsed();
+
+}
+
+
+function pocketSpent(){
+
+    return data.current.expenses
+        .filter(e=>e.funding==="pocket")
+        .reduce(
+            (sum,e)=>sum+expenseAmount(e),
+            0
+        );
+
+}
+
+
+function companyDirect(){
+
+    return data.current.expenses
+        .filter(e=>e.funding==="company")
+        .reduce(
+            (sum,e)=>sum+expenseAmount(e),
+            0
+        );
+
+}
+
+
+function otherParticipantPaid(){
+
+    return data.current.expenses
+        .filter(e=>e.funding==="other")
+        .reduce(
+            (sum,e)=>sum+expenseAmount(e),
+            0
+        );
+
+}
+
+
+/* =========================================================
+   CLAIM
+========================================================= */
+
+function calculatedClaim(){
+
+    /*
+       Claimable amount = actual non-company-paid expense.
+
+       This means if company directly paid something,
+       it is not claimed again.
+
+       Approval is an upper reference/entitlement,
+       actual expense determines the actual claim.
+    */
+
+    return Math.min(
+        Math.max(0,actualEligibleForClaim()),
+        Math.max(0,totalApproved())
+    );
+
+}
+
+
+function claimOutstanding(){
+
+    return Math.max(
+        0,
+        Number(data.current.claim.amount||0)-
+        Number(data.current.claim.received||0)
+    );
+
+}
+
+
+/* =========================================================
+   PARTICIPANT SETTLEMENT
+========================================================= */
+
+function calculateParticipantBalances(){
+
+    let balances={};
+
+    participants().forEach(
+        p=>balances[p]=0
+    );
+
+
+    data.current.expenses.forEach(e=>{
+
+        let amount=expenseAmount(e);
+
+        let shared=
+            Array.isArray(e.sharedWith)
+            ?e.sharedWith
+            :[];
+
+        if(!shared.length)
+            return;
+
+        let share=
+            amount/shared.length;
+
+
+        /*
+           Payer gets credit for full payment.
+        */
+
+        if(
+            balances[e.paidBy]!==undefined
+        ){
+
+            balances[e.paidBy]+=amount;
+
+        }
+
+
+        /*
+           Every person included in shared expense
+           gets charged their own share.
+        */
+
+        shared.forEach(person=>{
+
+            if(
+                balances[person]!==undefined
+            ){
+
+                balances[person]-=share;
+
+            }
+
+        });
+
+    });
+
+
+    /*
+       Apply actual settlement payments.
+    */
+
+    data.current.settlements.forEach(s=>{
+
+        let amount=
+            Number(s.amount||0);
+
+
+        /*
+           If From pays To:
+
+           To's receivable decreases.
+           From's payable decreases.
+        */
+
+        if(
+            balances[s.to]!==undefined
+        ){
+
+            balances[s.to]-=amount;
+
+        }
+
+
+        if(
+            balances[s.from]!==undefined
+        ){
+
+            balances[s.from]+=amount;
+
+        }
+
+    });
+
+
+    return balances;
+
+}
+
+
+function calculateWhoOwesWhom(){
+
+    let balances=
+        calculateParticipantBalances();
+
+    let creditors=[];
+    let debtors=[];
+
+
+    Object.entries(balances)
+        .forEach(([person,balance])=>{
+
+            if(balance>0.005){
+
+                creditors.push({
+                    person,
+                    amount:balance
+                });
+
+            }
+
+
+            if(balance<-0.005){
+
+                debtors.push({
+                    person,
+                    amount:-balance
+                });
+
+            }
+
+        });
+
+
+    let result=[];
+
+    let i=0;
+    let j=0;
+
+
+    while(
+        i<debtors.length &&
+        j<creditors.length
+    ){
+
+        let d=debtors[i];
+        let c=creditors[j];
+
+        let amount=
+            Math.min(
+                d.amount,
+                c.amount
+            );
+
+
+        result.push({
+
+            from:d.person,
+
+            to:c.person,
+
+            amount:amount
+
+        });
+
+
+        d.amount-=amount;
+        c.amount-=amount;
+
+
+        if(d.amount<0.01)
+            i++;
+
+        if(c.amount<0.01)
+            j++;
+
+    }
+
+
+    return {
+
+        balances,
+
+        settlements:result
+
+    };
+
+}
+
+
+/* =========================================================
+   TABS
+========================================================= */
+
+function showTab(id,btn){
+
+    document
+        .querySelectorAll(".tab")
+        .forEach(x=>
+            x.classList.remove("active")
+        );
+
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+
+
+    document
+        .querySelectorAll(".nav button")
+        .forEach(x=>
+            x.classList.remove("active")
+        );
+
+
+    if(btn)
+        btn.classList.add("active");
+
+
+    renderAll();
+
+}
+
+
+function goSettlement(){
+
+    let buttons=
+        document.querySelectorAll(".nav button");
+
+    showTab(
+        "settlement",
+        buttons[5]
+    );
+
+}
+
+
+/* =========================================================
+   TRIP INFO
+========================================================= */
+
+function saveTripInfo(){
+
+    let name=
+        document.getElementById("tripName")
+            .value
+            .trim();
+
+    let start=
+        document.getElementById("tripStart")
+            .value;
+
+    let end=
+        document.getElementById("tripEnd")
+            .value;
+
+
+    if(start && end){
+
+        if(calculateDays(start,end)<=0){
+
+            alert(
+                "End date Start date se pehle nahi ho sakti."
+            );
+
+            return;
+
+        }
+
+    }
+
+
+    data.current.tripName=name;
+    data.current.startDate=start;
+    data.current.endDate=end;
+
+
+    saveData();
+    renderAll();
+
+    alert(
+        "Site details saved.\n"+
+        "Approval days automatically update ho gaye."
+    );
+
+}
+
+
+/* =========================================================
+   PARTICIPANTS
+========================================================= */
+
+function addParticipant(){
+
+    let input=
+        document.getElementById("participantName");
+
+    let name=input.value.trim();
+
+
+    if(!name){
+
+        alert("Participant name enter karo.");
+
+        return;
+
+    }
+
+
+    if(
+        participants()
+            .some(
+                p=>p.toLowerCase()===name.toLowerCase()
+            )
+    ){
+
+        alert(
+            "Ye participant already added hai."
+        );
+
+        return;
+
+    }
+
+
+    data.current.participants.push(name);
+
+    input.value="";
+
+    saveData();
+    renderAll();
+
+}
+
+
+function removeParticipant(index){
+
+    if(index===0){
+
+        alert("Me ko remove nahi kar sakte.");
+
+        return;
+
+    }
+
+
+    let name=
+        participants()[index];
+
+
+    if(
+        data.current.expenses.some(e=>
+            e.paidBy===name ||
+            (e.sharedWith||[]).includes(name)
+        )
+    ){
+
+        alert(
+            "Is participant ka expense record already hai."
+        );
+
+        return;
+
+    }
+
+
+    data.current.participants.splice(
+        index,
+        1
+    );
+
+
+    saveData();
+    renderAll();
+
+}
+
+
+function renderParticipants(){
+
+    let html="";
+
+
+    participants()
+        .forEach((p,i)=>{
+
+            html+=`
+
+            <div class="item row">
+
+                <div>
+
+                    <b>${esc(p)}</b>
+
+                    ${
+                        i===0
+                        ?'<span class="badge">You</span>'
+                        :""
+                    }
+
+                </div>
+
+                ${
+                    i>0
+                    ?
+                    `<button
+                        class="btn danger"
+                        onclick="removeParticipant(${i})">
+                        Remove
+                    </button>`
+                    :""
+                }
+
+            </div>
+
+            `;
+
+        });
+
+
+    document
+        .getElementById("participantList")
+        .innerHTML=html;
+
+}
+
+
+/* =========================================================
+   APPROVAL DATES
+========================================================= */
+
+function syncApprovalDates(){
+
+    let start=
+        document.getElementById("approvalStart").value;
+
+    let end=
+        document.getElementById("approvalEnd").value;
+
+
+    if(start)
+        data.current.startDate=start;
+
+    if(end)
+        data.current.endDate=end;
+
+
+    let days=
+        calculateDays(start,end);
+
+
+    document
+        .getElementById("approvalDays")
+        .value=
+        days||0;
+
+
+    saveData();
+
+    renderApproval();
+
+}
+
+
+/* =========================================================
+   APPROVAL ROWS
+========================================================= */
+
+let draggedCategoryId=null;
+
+
+function renderApprovalRows(){
+
+    let container=
+        document.getElementById("approvalRows");
+
+
+    container.innerHTML=
+        data.current.approval.categories
+        .map(c=>`
+
+        <div
+            class="approval-row"
+            draggable="true"
+            data-id="${esc(c.id)}"
+            ondragstart="dragStartApproval(event)"
+            ondragover="dragOverApproval(event)"
+            ondrop="dropApproval(event)"
+        >
+
+            <div class="approval-grid">
+
+                <div class="drag-handle">
+                    ☷
+                </div>
+
+                <div>
+                    <div class="approval-category">
+                        ${esc(c.name)}
+                    </div>
+
+                    <div class="muted">
+                        Per day approved amount
+                    </div>
+                </div>
+
+                <div class="rate-box">
+
+                    <label>
+                        ₹ / Day
+                    </label>
+
+                    <input
+                        class="rate-input"
+                        type="number"
+                        min="0"
+                        value="${Number(c.rate||0)}"
+                        oninput="updateApprovalRate('${esc(c.id)}',this.value)"
+                    >
+
+                </div>
+
+            </div>
+
+        </div>
+
+        `)
+        .join("");
+
+}
+
+
+function updateApprovalRate(id,value){
+
+    let c=
+        data.current.approval.categories
+        .find(x=>x.id===id);
+
+    if(c)
+        c.rate=Number(value||0);
+
+    saveData();
+
+    renderApprovalSummaryOnly();
+
+    renderDashboard();
+
+}
+
+
+function saveApprovalRates(){
+
+    saveData();
+
+    renderAll();
+
+    alert(
+        "Daily approval rates saved."
+    );
+
+}
+
+
+function dragStartApproval(event){
+
+    draggedCategoryId=
+        event.currentTarget.dataset.id;
+
+    event.currentTarget.classList
+        .add("dragging");
+
+}
+
+
+function dragOverApproval(event){
+
+    event.preventDefault();
+
+}
+
+
+function dropApproval(event){
+
+    event.preventDefault();
+
+    let targetId=
+        event.currentTarget.dataset.id;
+
+
+    event.currentTarget.classList
+        .remove("dragging");
+
+
+    if(
+        !draggedCategoryId ||
+        draggedCategoryId===targetId
+    )
+        return;
+
+
+    let list=
+        data.current.approval.categories;
+
+
+    let from=
+        list.findIndex(
+            x=>x.id===draggedCategoryId
+        );
+
+    let to=
+        list.findIndex(
+            x=>x.id===targetId
+        );
+
+
+    if(from<0 || to<0)
+        return;
+
+
+    let item=
+        list.splice(from,1)[0];
+
+    list.splice(to,0,item);
+
+
+    draggedCategoryId=null;
+
+    saveData();
+
+    renderApproval();
+
+}
+
+
+/* =========================================================
+   APPROVAL RENDER
+========================================================= */
+
+function renderApproval(){
+
+    let start=
+        data.current.startDate||"";
+
+    let end=
+        data.current.endDate||"";
+
+
+    document
+        .getElementById("approvalStart")
+        .value=start;
+
+    document
+        .getElementById("approvalEnd")
+        .value=end;
+
+
+    document
+        .getElementById("approvalDays")
+        .value=
+        calculateDays(start,end)||0;
+
+
+    renderApprovalRows();
+
+    renderApprovalComparison();
+
+    renderApprovalSummary();
+
+}
+
+
+function renderApprovalSummaryOnly(){
+
+    renderApprovalComparison();
+
+    renderApprovalSummary();
+
+}
+
+
+function renderApprovalComparison(){
+
+    let days=
+        approvalDays();
+
+    let html="";
+
+
+    if(!days){
+
+        document
+            .getElementById("approvalComparison")
+            .innerHTML=`
+
+                <div class="warningBox">
+                    Pehle Dashboard mein Site Start Date
+                    aur End Date select karo.
+                </div>
+
+            `;
+
+        return;
+
+    }
+
+
+    data.current.approval.categories
+        .forEach(c=>{
+
+            let approved=
+                Number(c.rate||0)*days;
+
+            let actual=
+                categoryActual(c.id);
+
+            let diff=
+                approved-actual;
+
+
+            let status="";
+
+            if(diff>0){
+
+                status=
+                    `<span class="green">
+                        ₹${Number(diff).toLocaleString("en-IN")}
+                        under approval
+                    </span>`;
+
+            }
+            else if(diff<0){
+
+                status=
+                    `<span class="red">
+                        ₹${Number(Math.abs(diff))
+                            .toLocaleString("en-IN")}
+                        over approval
+                    </span>`;
+
+            }
+            else{
+
+                status=
+                    `<span>
+                        Exact
+                    </span>`;
+
+            }
+
+
+            html+=`
+
+            <div class="item">
+
+                <div class="row">
+
+                    <div>
+                        <b>${esc(c.name)}</b>
+
+                        <div class="muted">
+                            ${money(c.rate)} × ${days} days
+                        </div>
+                    </div>
+
+                    <div>
+                        <b>${money(approved)}</b>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="row">
+
+                    <span>
+                        Actual:
+                        <b>${money(actual)}</b>
+                    </span>
+
+                    <span>
+                        ${status}
+                    </span>
+
+                </div>
+
+            </div>
+
+            `;
+
+        });
+
+
+    document
+        .getElementById("approvalComparison")
+        .innerHTML=html;
+
+}
+
+
+function renderApprovalSummary(){
+
+    let approved=
+        totalApproved();
+
+    let actual=
+        totalExpense();
+
+    let difference=
+        approved-actual;
+
+
+    let status;
+
+
+    if(difference>=0){
+
+        status=`
+
+            <div class="successBox">
+
+                <div class="muted">
+                    Approval ke andar bacha amount
+                </div>
+
+                <div class="final-number green">
+                    ${money(difference)}
+                </div>
+
+            </div>
+
+        `;
+
+    }
+    else{
+
+        status=`
+
+            <div class="dangerBox">
+
+                <div class="muted">
+                    Approval se extra expense
+                </div>
+
+                <div class="final-number red">
+                    ${money(Math.abs(difference))}
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    document
+        .getElementById("approvalSummary")
+        .innerHTML=`
+
+            <div class="stats">
+
+                <div class="stat">
+                    <small>Site Days</small>
+                    <strong>
+                        ${approvalDays()}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Total Approval</small>
+                    <strong>
+                        ${money(approved)}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Actual Expense</small>
+                    <strong>
+                        ${money(actual)}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Difference</small>
+                    <strong class="${difference>=0?'green':'red'}">
+                        ${money(Math.abs(difference))}
+                    </strong>
+                </div>
+
+            </div>
+
+            <br>
+
+            ${status}
+
+        `;
+
+}
+
+
+/* =========================================================
+   EXPENSE FORM
+========================================================= */
+
+function updateCalcFields(){
+
+    let type=
+        document.getElementById("expCalc").value;
+
+
+    document
+        .getElementById("totalField")
+        .classList
+        .toggle(
+            "hidden",
+            type!=="total"
+        );
+
+
+    document
+        .getElementById("rateField")
+        .classList
+        .toggle(
+            "hidden",
+            type==="total"
+        );
+
+
+    document
+        .getElementById("quantityField")
+        .classList
+        .toggle(
+            "hidden",
+            type==="total"
+        );
+
+}
+
+
+function renderExpenseForm(){
+
+    document
+        .getElementById("expPaidBy")
+        .innerHTML=
+        participants()
+        .map(
+            p=>`
+                <option value="${esc(p)}">
+                    ${esc(p)}
+                </option>
+            `
+        )
+        .join("");
+
+
+    document
+        .getElementById("sharedWith")
+        .innerHTML=
+        participants()
+        .map(
+            (p,i)=>`
+
+                <label
+                    style="display:block;margin:5px 0">
+
+                    <input
+                        type="checkbox"
+                        class="shareCheck"
+                        value="${esc(p)}"
+                        ${i===0?"checked":""}
+                        style="width:auto;margin-right:6px">
+
+                    ${esc(p)}
+
+                </label>
+
+            `
+        )
+        .join("");
+
+}
+
+
+/* =========================================================
+   ADD EXPENSE
+========================================================= */
+
+function addExpense(){
+
+    let calc=
+        document.getElementById("expCalc").value;
+
+
+    let amount;
+
+
+    if(calc==="total"){
+
+        amount=
+            Number(
+                document
+                    .getElementById("expTotal")
+                    .value||0
+            );
+
+    }
+    else{
+
+        amount=
+            Number(
+                document
+                    .getElementById("expRate")
+                    .value||0
+            )*
+            Number(
+                document
+                    .getElementById("expQuantity")
+                    .value||0
+            );
+
+    }
+
+
+    if(amount<=0){
+
+        alert(
+            "Expense amount enter karo."
+        );
+
+        return;
+
+    }
+
+
+    let shared=[
+        ...document
+            .querySelectorAll(".shareCheck:checked")
+    ]
+    .map(x=>x.value);
+
+
+    if(!shared.length){
+
+        alert(
+            "At least one participant select karo."
+        );
+
+        return;
+
+    }
+
+
+    let e={
+
+        id:Date.now(),
+
+        date:
+            document.getElementById("expDate")
+                .value||today(),
+
+        category:
+            document.getElementById("expCategory")
+                .value,
+
+        description:
+            document.getElementById("expDescription")
+                .value
+                .trim(),
+
+        calc,
+
+        total:
+            calc==="total"
+            ?amount
+            :0,
+
+        rate:
+            calc==="total"
+            ?0
+            :
+            Number(
+                document.getElementById("expRate")
+                    .value||0
+            ),
+
+        quantity:
+            calc==="total"
+            ?1
+            :
+            Number(
+                document.getElementById("expQuantity")
+                    .value||0
+            ),
+
+        paidBy:
+            document.getElementById("expPaidBy")
+                .value,
+
+        funding:
+            document.getElementById("expFunding")
+                .value,
+
+        sharedWith:shared
+
+    };
+
+
+    data.current.expenses.push(e);
+
+    saveData();
+
+
+    document.getElementById("expDescription").value="";
+    document.getElementById("expTotal").value="";
+    document.getElementById("expRate").value="";
+    document.getElementById("expQuantity").value="1";
+
+
+    renderAll();
+
+}
+
+
+/* =========================================================
+   DELETE EXPENSE
+========================================================= */
+
+function deleteExpense(id){
+
+    if(
+        !confirm(
+            "Ye expense delete karna hai?"
+        )
+    )
+        return;
+
+
+    data.current.expenses=
+        data.current.expenses
+        .filter(
+            e=>e.id!==id
+        );
+
+
+    saveData();
+
+    renderAll();
+
+}
+
+
+/* =========================================================
+   EXPENSE LIST
+========================================================= */
+
+function fundingName(f){
+
+    return {
+
+        manager:"Manager Advance",
+
+        pocket:"My Pocket",
+
+        company:"Company Direct",
+
+        other:"Other Participant"
+
+    }[f]||f;
+
+}
+
+
+function renderExpenses(){
+
+    let list=
+        document.getElementById("expenseList");
+
+
+    if(!data.current.expenses.length){
+
+        list.innerHTML=
+            `<p class="muted">
+                No expenses added yet.
+            </p>`;
+
+        return;
+
+    }
+
+
+    list.innerHTML=
+        data.current.expenses
+        .slice()
+        .reverse()
+        .map(e=>{
+
+            let amount=
+                expenseAmount(e);
+
+            let share=
+                amount/
+                (e.sharedWith?.length||1);
+
+
+            return `
+
+            <div class="item">
+
+                <div class="row">
+
+                    <div>
+
+                        <div class="item-title">
+                            ${esc(
+                                e.description||
+                                "Unnamed Expense"
+                            )}
+                        </div>
+
+                        <div class="muted">
+                            ${esc(e.date)}
+                            •
+                            ${esc(e.category)}
+                        </div>
+
+                    </div>
+
+                    <div class="amount">
+                        ${money(amount)}
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="muted">
+                    Paid By:
+                    <b>${esc(e.paidBy)}</b>
+                </div>
+
+                <div class="muted">
+                    Funding:
+                    <b>
+                        ${fundingName(e.funding)}
+                    </b>
+                </div>
+
+                <div class="muted">
+                    Shared With:
+
+                    ${
+                        (e.sharedWith||[])
+                        .map(x=>
+                            `<span class="badge">
+                                ${esc(x)}
+                            </span>`
+                        )
+                        .join("")
+                    }
+
+                </div>
+
+                <div class="muted">
+                    Per Person Share:
+                    <b>${money(share)}</b>
+                </div>
+
+                <button
+                    class="btn danger"
+                    style="margin-top:8px"
+                    onclick="deleteExpense(${e.id})">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+            `;
+
+        })
+        .join("");
+
+}
+
+
+/* =========================================================
+   ADVANCE
+========================================================= */
+
+function addAdvance(){
+
+    let amount=
+        Number(
+            document.getElementById("advAmount")
+                .value||0
+        );
+
+
+    if(amount<=0){
+
+        alert(
+            "Advance amount enter karo."
+        );
+
+        return;
+
+    }
+
+
+    data.current.advances.push({
+
+        id:Date.now(),
+
+        date:
+            document.getElementById("advDate")
+                .value||today(),
+
+        amount,
+
+        source:
+            document.getElementById("advSource")
+                .value||"Manager",
+
+        description:
+            document.getElementById("advDescription")
+                .value||
+            "Advance received"
+
+    });
+
+
+    saveData();
+
+
+    document.getElementById("advAmount")
+        .value="";
+
+    document.getElementById("advDescription")
+        .value="";
+
+
+    renderAll();
+
+}
+
+
+function deleteAdvance(id){
+
+    data.current.advances=
+        data.current.advances
+        .filter(
+            a=>a.id!==id
+        );
+
+
+    saveData();
+
+    renderAll();
+
+}
+
+
+function renderAdvance(){
+
+    let received=
+        advanceReceived();
+
+    let used=
+        advanceUsed();
+
+    let remaining=
+        managerCashRemaining();
+
+
+    document
+        .getElementById("advanceSummary")
+        .innerHTML=`
+
+            <div class="stats">
+
+                <div class="stat">
+                    <small>Total Received</small>
+                    <strong>
+                        ${money(received)}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Used</small>
+                    <strong>
+                        ${money(used)}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Cash Remaining</small>
+                    <strong class="${remaining>=0?'green':'red'}">
+                        ${money(remaining)}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Returned</small>
+                    <strong>
+                        ${money(
+                            data.current.claim
+                                .managerReturned
+                        )}
+                    </strong>
+                </div>
+
+            </div>
+
+        `;
+
+
+    let list=
+        document.getElementById("advanceList");
+
+
+    if(!data.current.advances.length){
+
+        list.innerHTML=
+            `<p class="muted">
+                No manager advance recorded.
+            </p>`;
+
+        return;
+
+    }
+
+
+    list.innerHTML=
+        data.current.advances
+        .slice()
+        .reverse()
+        .map(a=>`
+
+            <div class="item">
+
+                <div class="row">
+
+                    <div>
+
+                        <b>
+                            ${esc(a.source)}
+                        </b>
+
+                        <div class="muted">
+                            ${esc(a.date)}
+                        </div>
+
+                    </div>
+
+                    <strong>
+                        ${money(a.amount)}
+                    </strong>
+
+                </div>
+
+                <div class="muted">
+                    ${esc(a.description)}
+                </div>
+
+                <button
+                    class="btn danger"
+                    style="margin-top:7px"
+                    onclick="deleteAdvance(${a.id})">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        `)
+        .join("");
+
+}
+
+
+/* =========================================================
+   SETTLEMENT
+========================================================= */
+
+function renderSettlement(){
+
+    let result=
+        calculateWhoOwesWhom();
+
+    let html="";
+
+
+    if(
+        !result.settlements.length
+    ){
+
+        html+=`
+
+            <div class="successBox">
+
+                <b>
+                    No participant settlement pending.
+                </b>
+
+            </div>
+
+        `;
+
+    }
+    else{
+
+        result.settlements
+        .forEach(s=>{
+
+            html+=`
+
+                <div class="settle-box">
+
+                    <div class="row">
+
+                        <div>
+
+                            <b>
+                                ${esc(s.from)}
+                            </b>
+
+                            <span class="muted">
+                                should pay
+                            </span>
+
+                            <b>
+                                ${esc(s.to)}
+                            </b>
+
+                        </div>
+
+                        <div class="amount red">
+                            ${money(s.amount)}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        });
+
+    }
+
+
+    html+=`
+
+        <hr>
+
+        <h3>
+            Participant Net Position
+        </h3>
+
+    `;
+
+
+    Object.entries(
+        result.balances
+    )
+    .forEach(
+        ([person,balance])=>{
+
+            let text;
+
+
+            if(balance>0.005){
+
+                text=`
+                    <span class="green">
+                        Should receive
+                        ${money(balance)}
+                    </span>
+                `;
+
+            }
+            else if(balance<-0.005){
+
+                text=`
+                    <span class="red">
+                        Should pay
+                        ${money(-balance)}
+                    </span>
+                `;
+
+            }
+            else{
+
+                text=`
+                    <span class="green">
+                        Settled
+                    </span>
+                `;
+
+            }
+
+
+            html+=`
+
+                <div class="item row">
+
+                    <b>
+                        ${esc(person)}
+                    </b>
+
+                    <span>
+                        ${text}
+                    </span>
+
+                </div>
+
+            `;
+
+        }
+    );
+
+
+    document
+        .getElementById("settlementSummary")
+        .innerHTML=html;
+
+
+    renderSettlementForm();
+
+    renderSettlementHistory();
+
+}
+
+
+function renderSettlementForm(){
+
+    let options=
+        participants()
+        .map(
+            p=>`
+                <option value="${esc(p)}">
+                    ${esc(p)}
+                </option>
+            `
+        )
+        .join("");
+
+
+    document
+        .getElementById("setFrom")
+        .innerHTML=options;
+
+    document
+        .getElementById("setTo")
+        .innerHTML=options;
+
+
+    if(
+        participants().length>1
+    ){
+
+        document
+            .getElementById("setTo")
+            .selectedIndex=1;
+
+    }
+
+}
+
+
+function addSettlement(){
+
+    let from=
+        document.getElementById("setFrom")
+            .value;
+
+    let to=
+        document.getElementById("setTo")
+            .value;
+
+    let amount=
+        Number(
+            document.getElementById("setAmount")
+                .value||0
+        );
+
+
+    if(from===to){
+
+        alert(
+            "From aur To same nahi ho sakte."
+        );
+
+        return;
+
+    }
+
+
+    if(amount<=0){
+
+        alert(
+            "Settlement amount enter karo."
+        );
+
+        return;
+
+    }
+
+
+    data.current.settlements.push({
+
+        id:Date.now(),
+
+        date:
+            document.getElementById("setDate")
+                .value||today(),
+
+        from,
+
+        to,
+
+        amount,
+
+        note:
+            document.getElementById("setNote")
+                .value||
+            "Settlement"
+
+    });
+
+
+    saveData();
+
+
+    document.getElementById("setAmount")
+        .value="";
+
+    document.getElementById("setNote")
+        .value="";
+
+
+    renderAll();
+
+}
+
+
+function deleteSettlement(id){
+
+    data.current.settlements=
+        data.current.settlements
+        .filter(
+            x=>x.id!==id
+        );
+
+
+    saveData();
+
+    renderAll();
+
+}
+
+
+function renderSettlementHistory(){
+
+    let list=
+        document.getElementById("settlementList");
+
+
+    if(
+        !data.current.settlements.length
+    ){
+
+        list.innerHTML=
+            `<p class="muted">
+                No settlement payments recorded.
+            </p>`;
+
+        return;
+
+    }
+
+
+    list.innerHTML=
+        data.current.settlements
+        .slice()
+        .reverse()
+        .map(s=>`
+
+            <div class="item">
+
+                <div class="row">
+
+                    <div>
+
+                        <b>
+                            ${esc(s.from)}
+                            →
+                            ${esc(s.to)}
+                        </b>
+
+                        <div class="muted">
+                            ${esc(s.date)}
+                        </div>
+
+                    </div>
+
+                    <strong class="green">
+                        ${money(s.amount)}
+                    </strong>
+
+                </div>
+
+                <div class="muted">
+                    ${esc(s.note||"")}
+                </div>
+
+                <button
+                    class="btn danger"
+                    style="margin-top:7px"
+                    onclick="deleteSettlement(${s.id})">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        `)
+        .join("");
+
+}
+
+
+/* =========================================================
+   CLAIM
+========================================================= */
+
+function saveClaim(){
+
+    data.current.claim={
+
+        amount:
+            Number(
+                document.getElementById("claimAmount")
+                    .value||0
+            ),
+
+        received:
+            Number(
+                document.getElementById("claimReceived")
+                    .value||0
+            ),
+
+        managerReturned:
+            Number(
+                document.getElementById("managerReturned")
+                    .value||0
+            ),
+
+        note:
+            document.getElementById("claimNote")
+                .value||""
+
+    };
+
+
+    saveData();
+
+    renderAll();
+
+    alert(
+        "Claim details saved."
+    );
+
+}
+
+
+function renderClaim(){
+
+    let claim=
+        data.current.claim;
+
+
+    /*
+       If claim has not manually been entered yet,
+       show calculated claim as default.
+    */
+
+    if(
+        Number(claim.amount||0)===0 &&
+        calculatedClaim()>0
+    ){
+
+        document.getElementById("claimAmount")
+            .value=
+            calculatedClaim();
+
+    }
+    else{
+
+        document.getElementById("claimAmount")
+            .value=
+            claim.amount||0;
+
+    }
+
+
+    document.getElementById("claimReceived")
+        .value=
+        claim.received||0;
+
+
+    document.getElementById("managerReturned")
+        .value=
+        claim.managerReturned||0;
+
+
+    document.getElementById("claimNote")
+        .value=
+        claim.note||"";
+
+
+    let claimAmount=
+        Number(
+            document.getElementById("claimAmount")
+                .value||0
+        );
+
+
+    let received=
+        Number(
+            claim.received||0
+        );
+
+
+    let outstanding=
+        Math.max(
+            0,
+            claimAmount-received
+        );
+
+
+    let participant=
+        calculateWhoOwesWhom();
+
+
+    let meBalance=
+        participant.balances["Me"]||0;
+
+
+    document
+        .getElementById("claimSummary")
+        .innerHTML=`
+
+            <div class="stats">
+
+                <div class="stat">
+                    <small>Calculated Claim</small>
+                    <strong>
+                        ${money(calculatedClaim())}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Claim Amount</small>
+                    <strong>
+                        ${money(claimAmount)}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Received</small>
+                    <strong class="green">
+                        ${money(received)}
+                    </strong>
+                </div>
+
+                <div class="stat">
+                    <small>Outstanding</small>
+                    <strong class="${outstanding>0?'red':'green'}">
+                        ${money(outstanding)}
+                    </strong>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <p>
+                <b>Manager Advance Received:</b>
+                ${money(advanceReceived())}
+            </p>
+
+            <p>
+                <b>Manager Advance Used:</b>
+                ${money(advanceUsed())}
+            </p>
+
+            <p>
+                <b>Manager Cash Remaining:</b>
+                ${money(managerCashRemaining())}
+            </p>
+
+            <p>
+                <b>Manager Return Entered:</b>
+                ${money(claim.managerReturned)}
+            </p>
+
+            <p>
+                <b>My Pocket Spend:</b>
+                ${money(pocketSpent())}
+            </p>
+
+            <p>
+                <b>Company Direct:</b>
+                ${money(companyDirect())}
+            </p>
+
+            <p>
+                <b>Other Participant Paid:</b>
+                ${money(otherParticipantPaid())}
+            </p>
+
+            <hr>
+
+            <h3>
+                Participant Position
+            </h3>
+
+            <div class="${
+                meBalance>=0
+                ?"successBox"
+                :"dangerBox"
+            }">
+
+                ${
+                    meBalance>0.005
+                    ?
+                    `
+                    Others should give me
+                    <b>${money(meBalance)}</b>
+                    `
+                    :
+                    meBalance<-0.005
+                    ?
+                    `
+                    I should give others
+                    <b>${money(-meBalance)}</b>
+                    `
+                    :
+                    `
+                    Participant account settled.
+                    `
+                }
+
+            </div>
+
+        `;
+
+}
+
+
+/* =========================================================
+   FINAL MONEY CALCULATION
+========================================================= */
+
+/*
+   This is the practical "money left with me" calculation.
+
+   Starting cash available from company/manager:
+      Manager advance received
+      + claim received
+      + any company money directly given to Me is not counted
+        because it did not enter My Pocket.
+
+   Then:
+      - manager return
+      - money I actually paid from pocket
+      - money I paid to other participants as settlement
+      + money received from participants
+
+   IMPORTANT:
+   Expenses funded from manager advance are already paid from
+   manager cash, so they are NOT subtracted from final personal
+   cash again.
+
+   The purpose is to show cash physically remaining with Me
+   after all recorded adjustments.
+*/
+
+function finalCashPosition(){
+
+    let managerCash=
+        managerCashRemaining();
+
+    let claimReceived=
+        Number(
+            data.current.claim.received||0
+        );
+
+    let managerReturned=
+        Number(
+            data.current.claim.managerReturned||0
+        );
+
+    /*
+       Manager remaining is still company/manager money.
+       If it is returned, remove it.
+       If not returned yet, it remains cash with Me.
+    */
+
+    let personalCash=
+        managerCash+
+        claimReceived-
+        managerReturned;
+
+
+    /*
+       Actual settlement movements:
+       If Me pays another participant -> cash decreases.
+       If another participant pays Me -> cash increases.
+    */
+
+    data.current.settlements
+        .forEach(s=>{
+
+            let amount=
+                Number(s.amount||0);
+
+
+            if(s.from==="Me")
+                personalCash-=amount;
+
+
+            if(s.to==="Me")
+                personalCash+=amount;
+
+        });
+
+
+    return personalCash;
+
+}
+
+
+/* =========================================================
+   DASHBOARD
+========================================================= */
+
+function renderDashboard(){
+
+    document.getElementById("tripName")
+        .value=
+        data.current.tripName||"";
+
+
+    document.getElementById("tripStart")
+        .value=
+        data.current.startDate||"";
+
+
+    document.getElementById("tripEnd")
+        .value=
+        data.current.endDate||"";
+
+
+    document.getElementById("tripDays")
+        .value=
+        tripDays()||0;
+
+
+    let days=tripDays();
+
+
+    document.getElementById("dayInfo")
+        .innerHTML=
+        days
+        ?
+        `
+        <div class="successBox">
+            Site Visit Duration:
+            <b>${days} day(s)</b>
+        </div>
+        `
+        :
+        `
+        <div class="warningBox">
+            Site Start aur End Date select karo.
+        </div>
+        `;
+
+
+    document.getElementById("dashTotal")
+        .textContent=
+        money(totalExpense());
+
+
+    document.getElementById("dashApproved")
+        .textContent=
+        money(totalApproved());
+
+
+    document.getElementById("dashAdvance")
+        .textContent=
+        money(advanceReceived());
+
+
+    document.getElementById("dashPocket")
+        .textContent=
+        money(pocketSpent());
+
+
+    renderParticipants();
+
+
+    document.getElementById("moneyPosition")
+        .innerHTML=`
+
+        <div class="item">
+
+            <div class="row">
+                <span>Site Days</span>
+                <b>${days}</b>
+            </div>
+
+            <div class="row">
+                <span>Company Auto Approval</span>
+                <b>${money(totalApproved())}</b>
+            </div>
+
+            <div class="row">
+                <span>Actual Expense</span>
+                <b>${money(totalExpense())}</b>
+            </div>
+
+            <div class="row">
+                <span>Approval Difference</span>
+
+                <b class="${
+                    approvalSaving()>=0
+                    ?"green"
+                    :"red"
+                }">
+
+                    ${money(
+                        Math.abs(approvalSaving())
+                    )}
+
+                </b>
+
+            </div>
+
+            <hr>
+
+            <div class="row">
+                <span>Manager Advance</span>
+                <b>${money(advanceReceived())}</b>
+            </div>
+
+            <div class="row">
+                <span>Advance Used</span>
+                <b>${money(advanceUsed())}</b>
+            </div>
+
+            <div class="row">
+                <span>Manager Cash Remaining</span>
+                <b>${money(managerCashRemaining())}</b>
+            </div>
+
+            <div class="row">
+                <span>My Pocket Spend</span>
+                <b>${money(pocketSpent())}</b>
+            </div>
+
+            <div class="row">
+                <span>Company Direct</span>
+                <b>${money(companyDirect())}</b>
+            </div>
+
+        </div>
+
+        `;
+
+
+    let result=
+        calculateWhoOwesWhom();
+
+
+    let settlementHTML="";
+
+
+    if(
+        !result.settlements.length
+    ){
+
+        settlementHTML=`
+
+            <div class="successBox">
+                No participant settlement pending.
+            </div>
+
+        `;
+
+    }
+    else{
+
+        result.settlements
+            .forEach(s=>{
+
+                settlementHTML+=`
+
+                    <div class="settle-box row">
+
+                        <span>
+                            <b>${esc(s.from)}</b>
+                            →
+                            <b>${esc(s.to)}</b>
+                        </span>
+
+                        <strong class="red">
+                            ${money(s.amount)}
+                        </strong>
+
+                    </div>
+
+                `;
+
+            });
+
+    }
+
+
+    document
+        .getElementById("dashboardSettlement")
+        .innerHTML=
+        settlementHTML;
+
+
+    let final=
+        finalCashPosition();
+
+
+    document
+        .getElementById("dashboardFinal")
+        .innerHTML=`
+
+            <div class="${
+                final>=0
+                ?"successBox"
+                :"dangerBox"
+            }">
+
+                <div class="muted">
+                    Sab recorded adjustments ke baad
+                    estimated cash remaining with Me
+                </div>
+
+                <div class="final-number ${
+                    final>=0
+                    ?"green"
+                    :"red"
+                }">
+
+                    ${money(final)}
+
+                </div>
+
+                <div class="muted">
+                    Manager return, claim received aur
+                    actual participant settlements ko include karke.
+                </div>
+
+            </div>
+
+        `;
+
+}
+
+
+/* =========================================================
+   FINAL SNAPSHOT
+========================================================= */
+
+function createFinalSnapshot(){
+
+    let result=
+        calculateWhoOwesWhom();
+
+
+    return {
+
+        siteDays:
+            tripDays(),
+
+        totalApproval:
+            totalApproved(),
+
+        totalActualExpense:
+            totalExpense(),
+
+        approvalDifference:
+            approvalSaving(),
+
+        actualEligibleClaim:
+            calculatedClaim(),
+
+        companyClaim:
+            Number(
+                data.current.claim.amount||
+                calculatedClaim()
+            ),
+
+        claimReceived:
+            Number(
+                data.current.claim.received||0
+            ),
+
+        claimOutstanding:
+            claimOutstanding(),
+
+        managerAdvanceReceived:
+            advanceReceived(),
+
+        managerAdvanceUsed:
+            advanceUsed(),
+
+        managerCashRemaining:
+            managerCashRemaining(),
+
+        managerReturned:
+            Number(
+                data.current.claim
+                    .managerReturned||0
+            ),
+
+        pocketSpent:
+            pocketSpent(),
+
+        companyDirect:
+            companyDirect(),
+
+        otherParticipantPaid:
+            otherParticipantPaid(),
+
+        participantBalances:
+            result.balances,
+
+        whoOwesWhom:
+            result.settlements,
+
+        finalCashWithMe:
+            finalCashPosition()
+
+    };
+
+}
+
+
+/* =========================================================
+   COMPLETE TRIP
+========================================================= */
+
+function completeTrip(){
+
+    if(
+        !confirm(
+            "Trip complete karke History mein save karna hai?\n\n"+
+            "Expenses + Approval + Advance + Claim + Settlement + Final Balance "+
+            "sab save hoga."
+        )
+    )
+        return;
+
+
+    let snapshot=
+        JSON.parse(
+            JSON.stringify(
+                data.current
+            )
+        );
+
+
+    snapshot.completedAt=
+        new Date().toISOString();
+
+
+    snapshot.finalSummary=
+        createFinalSnapshot();
+
+
+    data.history.unshift(snapshot);
+
+
+    data.current={
+
+        tripName:"",
+
+        startDate:"",
+
+        endDate:"",
+
+        participants:["Me"],
+
+        approval:{
+            categories:
+                JSON.parse(
+                    JSON.stringify(
+                        DEFAULT_CATEGORIES
+                    )
+                )
+        },
+
+        expenses:[],
+
+        advances:[],
+
+        settlements:[],
+
+        claim:{
+            amount:0,
+            received:0,
+            managerReturned:0,
+            note:""
+        }
+
+    };
+
+
+    saveData();
+
+    renderAll();
+
+
+    alert(
+        "Trip successfully completed.\n\n"+
+        "Complete financial history save ho gayi hai."
+    );
+
+}
+
+
+/* =========================================================
+   HISTORY
+========================================================= */
+
+function renderHistory(){
+
+    let list=
+        document.getElementById("historyList");
+
+
+    if(!data.history.length){
+
+        list.innerHTML=
+            `<p class="muted">
+                Abhi koi completed trip history nahi hai.
+            </p>`;
+
+        return;
+
+    }
+
+
+    list.innerHTML=
+        data.history
+        .map(trip=>{
+
+            let s=
+                trip.finalSummary||{};
+
+
+            return `
+
+            <div class="card history-card">
+
+                <h3>
+                    ${esc(
+                        trip.tripName||
+                        "Unnamed Trip"
+                    )}
+                </h3>
+
+                <div class="muted">
+
+                    ${esc(
+                        trip.startDate||""
+                    )}
+
+                    →
+
+                    ${esc(
+                        trip.endDate||""
+                    )}
+
+                </div>
+
+                <div class="muted">
+
+                    ${
+                        trip.completedAt
+                        ?
+                        new Date(
+                            trip.completedAt
+                        ).toLocaleString("en-IN")
+                        :
+                        ""
+                    }
+
+                </div>
+
+
+                <hr>
+
+
+                <div class="stats">
+
+                    <div class="stat">
+                        <small>Site Days</small>
+                        <strong>
+                            ${s.siteDays||0}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        <small>Approval</small>
+                        <strong>
+                            ${money(
+                                s.totalApproval
+                            )}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        <small>Actual Expense</small>
+                        <strong>
+                            ${money(
+                                s.totalActualExpense
+                            )}
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        <small>Final Cash</small>
+                        <strong class="${
+                            (s.finalCashWithMe||0)>=0
+                            ?"green"
+                            :"red"
+                        }">
+                            ${money(
+                                s.finalCashWithMe
+                            )}
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <hr>
+
+
+                <h4>
+                    📋 Approval
+                </h4>
+
+                <p>
+                    Total Approval:
+                    <b>
+                        ${money(
+                            s.totalApproval
+                        )}
+                    </b>
+                </p>
+
+                <p>
+                    Actual:
+                    <b>
+                        ${money(
+                            s.totalActualExpense
+                        )}
+                    </b>
+                </p>
+
+                <p>
+                    Difference:
+                    <b>
+                        ${money(
+                            Math.abs(
+                                s.approvalDifference||0
+                            )
+                        )}
+                    </b>
+                </p>
+
+
+                <hr>
+
+
+                <h4>
+                    💵 Manager
+                </h4>
+
+                <p>
+                    Advance Received:
+                    <b>
+                        ${money(
+                            s.managerAdvanceReceived
+                        )}
+                    </b>
+                </p>
+
+                <p>
+                    Advance Used:
+                    <b>
+                        ${money(
+                            s.managerAdvanceUsed
+                        )}
+                    </b>
+                </p>
+
+                <p>
+                    Cash Remaining:
+                    <b>
+                        ${money(
+                            s.managerCashRemaining
+                        )}
+                    </b>
+                </p>
+
+                <p>
+                    Returned:
+                    <b>
+                        ${money(
+                            s.managerReturned
+                        )}
+                    </b>
+                </p>
+
+
+                <hr>
+
+
+                <h4>
+                    🏢 Company
+                </h4>
+
+                <p>
+                    Claim:
+                    <b>
+                        ${money(
+                            s.companyClaim
+                        )}
+                    </b>
+                </p>
+
+                <p>
+                    Received:
+                    <b>
+                        ${money(
+                            s.claimReceived
+                        )}
+                    </b>
+                </p>
+
+                <p>
+                    Outstanding:
+                    <b>
+                        ${money(
+                            s.claimOutstanding
+                        )}
+                    </b>
+                </p>
+
+
+                <hr>
+
+
+                <h4>
+                    🤝 Participant Settlement
+                </h4>
+
+
+                ${
+                    (s.whoOwesWhom||[]).length
+                    ?
+
+                    s.whoOwesWhom
+                    .map(x=>`
+
+                        <div class="item row">
+
+                            <span>
+                                <b>
+                                    ${esc(x.from)}
+                                </b>
+
+                                →
+
+                                <b>
+                                    ${esc(x.to)}
+                                </b>
+                            </span>
+
+                            <b>
+                                ${money(x.amount)}
+                            </b>
+
+                        </div>
+
+                    `)
+                    .join("")
+
+                    :
+
+                    `<p class="green">
+                        No pending settlement.
+                    </p>`
+                }
+
+
+                <hr>
+
+
+                <h4>
+                    🧾 Complete Expenses
+                </h4>
+
+
+                ${
+                    (trip.expenses||[])
+                    .map(e=>`
+
+                        <div class="item">
+
+                            <b>
+                                ${esc(
+                                    e.description||
+                                    "Expense"
+                                )}
+                            </b>
+
+                            <div class="muted">
+                                ${esc(e.date)}
+                                •
+                                ${esc(e.category)}
+                            </div>
+
+                            <p>
+                                Amount:
+                                <b>
+                                    ${money(
+                                        expenseAmount(e)
+                                    )}
+                                </b>
+                            </p>
+
+                            <p>
+                                Paid By:
+                                <b>
+                                    ${esc(e.paidBy)}
+                                </b>
+                            </p>
+
+                            <p>
+                                Funding:
+                                <b>
+                                    ${fundingName(
+                                        e.funding
+                                    )}
+                                </b>
+                            </p>
+
+                            <p>
+                                Shared With:
+
+                                ${
+                                    (e.sharedWith||[])
+                                    .map(x=>
+                                        `<span class="badge">
+                                            ${esc(x)}
+                                        </span>`
+                                    )
+                                    .join("")
+                                }
+
+                            </p>
+
+                        </div>
+
+                    `)
+                    .join("")
+                }
+
+
+                <hr>
+
+
+                <h4>
+                    💵 Advance History
+                </h4>
+
+
+                ${
+                    (trip.advances||[]).length
+
+                    ?
+
+                    trip.advances
+                    .map(a=>`
+
+                        <div class="item row">
+
+                            <span>
+
+                                <b>
+                                    ${esc(a.source)}
+                                </b>
+
+                                <div class="muted">
+                                    ${esc(a.date)}
+                                </div>
+
+                            </span>
+
+                            <b>
+                                ${money(a.amount)}
+                            </b>
+
+                        </div>
+
+                    `)
+                    .join("")
+
+                    :
+
+                    `<p class="muted">
+                        No advances.
+                    </p>`
+                }
+
+
+                <hr>
+
+
+                <h4>
+                    💸 Actual Settlement Payments
+                </h4>
+
+
+                ${
+                    (trip.settlements||[]).length
+
+                    ?
+
+                    trip.settlements
+                    .map(x=>`
+
+                        <div class="item row">
+
+                            <span>
+
+                                <b>
+                                    ${esc(x.from)}
+                                </b>
+
+                                →
+
+                                <b>
+                                    ${esc(x.to)}
+                                </b>
+
+                                <div class="muted">
+                                    ${esc(x.date)}
+                                </div>
+
+                            </span>
+
+                            <b>
+                                ${money(x.amount)}
+                            </b>
+
+                        </div>
+
+                    `)
+                    .join("")
+
+                    :
+
+                    `<p class="muted">
+                        No settlement payments recorded.
+                    </p>`
+                }
+
+
+                <hr>
+
+
+                <div class="${
+                    (s.finalCashWithMe||0)>=0
+                    ?"successBox"
+                    :"dangerBox"
+                }">
+
+                    <div class="muted">
+                        Final Actual Cash With Me
+                    </div>
+
+                    <div class="final-number">
+                        ${money(
+                            s.finalCashWithMe
+                        )}
+                    </div>
+
+                </div>
+
+
+            </div>
+
+            `;
+
+        })
+        .join("");
+
+}
+
+
+/* =========================================================
+   BACKUP
+========================================================= */
+
+function exportBackup(){
+
+    let blob=
+        new Blob(
+            [
+                JSON.stringify(
+                    data,
+                    null,
+                    2
+                )
+            ],
+            {
+                type:"application/json"
+            }
+        );
+
+
+    let url=
+        URL.createObjectURL(blob);
+
+
+    let a=
+        document.createElement("a");
+
+
+    a.href=url;
+
+
+    a.download=
+        "TripMoneyTracker_V8_Backup_"+
+        today()+
+        ".json";
+
+
+    a.click();
+
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+function importBackup(){
+
+    let input=
+        document.createElement("input");
+
+
+    input.type="file";
+
+    input.accept=".json";
+
+
+    input.onchange=e=>{
+
+        let file=
+            e.target.files[0];
+
+
+        if(!file)
+            return;
+
+
+        let reader=
+            new FileReader();
+
+
+        reader.onload=ev=>{
+
+            try{
+
+                let imported=
+                    JSON.parse(
+                        ev.target.result
+                    );
+
+
+                if(
+                    !imported.current ||
+                    !imported.history
+                ){
+
+                    alert(
+                        "Invalid Trip Money Tracker backup."
+                    );
+
+                    return;
+
+                }
+
+
+                data=imported;
+
+                normalizeData();
+
+                saveData();
+
+                renderAll();
+
+
+                alert(
+                    "Backup imported successfully."
+                );
+
+
+            }
+            catch(err){
+
+                alert(
+                    "Backup file read nahi ho payi."
+                );
+
+            }
+
+        };
+
+
+        reader.readAsText(file);
+
+    };
+
+
+    input.click();
+
+}
+
+
+/* =========================================================
+   RENDER ALL
+========================================================= */
+
+function renderAll(){
+
+    renderDashboard();
+
+    renderApproval();
+
+    renderExpenseForm();
+
+    renderExpenses();
+
+    renderAdvance();
+
+    renderSettlement();
+
+    renderClaim();
+
+    renderHistory();
+
+    updateCalcFields();
+
+}
+
+
+/* =========================================================
+   INITIALIZE
+========================================================= */
+
+loadData();
+
+
+document.addEventListener(
+    "DOMContentLoaded",
+    ()=>{
+
+        document
+            .getElementById("expDate")
+            .value=
+            today();
+
+        document
+            .getElementById("advDate")
+            .value=
+            today();
+
+        document
+            .getElementById("setDate")
+            .value=
+            today();
+
+        renderAll();
+
+    }
+);
+
+</script>
+
+<script>
+/* ===== Daily / Monthly expenses (stored inside the same backup as data.daily) ===== */
+const DCATS=["Food","Travel","Shopping","Bills","Rent","Health","Fun","Other"];
+const $d=id=>document.getElementById(id);
+function dly(){if(!Array.isArray(data.daily))data.daily=[];return data.daily}
+function addDaily(){
+ const a=Number($d("dAmount").value||0);
+ if(a<=0){alert("Enter the amount.");return}
+ dly().push({id:Date.now(),type:$d("dType").value,amount:a,category:$d("dCat").value,date:$d("dDate").value||today(),note:$d("dNote").value.trim()});
+ saveData();$d("dAmount").value="";$d("dNote").value="";renderDaily();
+}
+function delDaily(id){if(!confirm("Delete this entry?"))return;data.daily=dly().filter(x=>x.id!==id);saveData();renderDaily()}
+function renderDaily(){
+ if(!$d("dCat").options.length)$d("dCat").innerHTML=DCATS.map(c=>`<option value="${c}">${c}</option>`).join("");
+ if(!$d("dDate").value)$d("dDate").value=today();
+ if(!$d("dMonth").value)$d("dMonth").value=today().slice(0,7);
+ const m=$d("dMonth").value,all=dly(),l=all.filter(x=>x.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+ const sum=(a,f)=>a.filter(f).reduce((s,x)=>s+x.amount,0),isEx=x=>x.type==="Expense";
+ const inc=sum(l,x=>!isEx(x)),ex=sum(l,isEx),bal=inc-ex;
+ $d("dStats").innerHTML=`<div class="stat"><small>Total Income</small><strong class="green">${money(inc)}</strong></div><div class="stat"><small>Total Expense</small><strong class="red">${money(ex)}</strong></div><div class="stat"><small>Balance</small><strong class="${bal>=0?"green":"red"}">${money(bal)}</strong></div>`;
+ const by={};l.filter(isEx).forEach(x=>by[x.category]=(by[x.category]||0)+x.amount);
+ $d("dCatSum").innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="item row"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join("")||`<p class="muted">No entries yet.</p>`;
+ $d("dList").innerHTML=l.map(x=>`<div class="item"><div class="row"><div><div class="item-title">${esc(isEx(x)?x.category:x.type)}</div><div class="muted">${esc(x.date)}${x.note?" • "+esc(x.note):""}</div></div><div class="amount ${isEx(x)?"red":"green"}">${isEx(x)?"-":"+"}${money(x.amount)}</div></div><button class="btn danger" style="margin-top:7px" onclick="delDaily(${x.id})">Delete</button></div>`).join("")||`<p class="muted">No entries yet.</p>`;
+ const mm={};all.forEach(x=>{const k=x.date.slice(0,7);(mm[k]=mm[k]||{i:0,e:0})[isEx(x)?"e":"i"]+=x.amount});
+ const ks=Object.keys(mm).sort().reverse();
+ $d("dMonthly").innerHTML=ks.length?`<div class="row muted"><span>Month</span><span>Income</span><span>Expense</span><span>Balance</span></div>`+ks.map(k=>`<div class="item row"><b>${k}</b><span class="green">${money(mm[k].i)}</span><span class="red">${money(mm[k].e)}</span><b>${money(mm[k].i-mm[k].e)}</b></div>`).join(""):`<p class="muted">No entries yet.</p>`;
+}
+function jump(id){document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"})}
+function goDaily(){showTab("daily",document.querySelectorAll(".nav button")[1])}
+function renderDashDaily(){
+ const m=today().slice(0,7),l=dly().filter(x=>x.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));
+ const isEx=x=>x.type==="Expense",inc=l.filter(x=>!isEx(x)).reduce((s,x)=>s+x.amount,0),ex=l.filter(isEx).reduce((s,x)=>s+x.amount,0),bal=inc-ex;
+ $d("dashMonthLbl").textContent=m;
+ $d("dashMonthStats").innerHTML=`<div class="stat"><small>Total Income</small><strong class="green">${money(inc)}</strong></div><div class="stat"><small>Total Expense</small><strong class="red">${money(ex)}</strong></div><div class="stat"><small>Balance</small><strong class="${bal>=0?"green":"red"}">${money(bal)}</strong></div>`;
+ $d("dashRecent").innerHTML=l.slice(0,5).map(x=>`<div class="item row"><div><b>${esc(isEx(x)?x.category:x.type)}</b><div class="muted">${esc(x.date)}</div></div><b class="${isEx(x)?"red":"green"}">${isEx(x)?"-":"+"}${money(x.amount)}</b></div>`).join("")||`<p class="muted">No entries yet.</p>`;
+}
+const _ra=renderAll;renderAll=function(){_ra();renderDaily();renderDashDaily()};
+const _st=showTab;showTab=function(a,b){_st(a,b);window.scrollTo(0,0);if(b&&b.scrollIntoView)b.scrollIntoView({inline:"center",block:"nearest"})};
+
+/* ===== Languages: English (default) + Hindi. To add a language, add its table to TXT and LANGS. ===== */
+const LANGS={en:"English",hi:"हिन्दी"};
+const TXT={hi:`+ Add Participant|+ सदस्य जोड़ें
+Actual Expense|असल खर्च
+Actual:|असल:
+Add Advance|एडवांस जोड़ें
+Add Expense|खर्च जोड़ें
+Advance & Funds|एडवांस और फंड
+Advance Ledger|एडवांस बही
+Advance Received:|एडवांस मिला:
+Advance Summary|एडवांस सारांश
+Advance Used|एडवांस उपयोग
+Advance Used:|एडवांस उपयोग:
+Advance received|एडवांस मिला
+Amount|रकम
+Amount:|रकम:
+Approval|मंज़ूरी
+Approval Difference|मंज़ूरी का अंतर
+Amount saved within approval|मंज़ूरी के अंदर बची रकम
+Expense above approval|मंज़ूरी से ज़्यादा खर्च
+Approval • Expenses • Advance • Claim • Settlement • Final Balance|मंज़ूरी • खर्च • एडवांस • क्लेम • हिसाब • अंतिम बैलेंस
+Auto|ऑटो
+Auto Approval|ऑटो मंज़ूरी
+The eligible amount as per Auto Approval is calculated here automatically. If actual expense is lower than approval, the claim is based on the actual eligible expense.|ऑटो मंज़ूरी के हिसाब से पात्र रकम यहाँ अपने आप निकलेगी। अगर असल खर्च मंज़ूरी से कम है, तो क्लेम असल पात्र खर्च के हिसाब से होगा।
+Auto Approved|ऑटो मंज़ूर
+Calculated Claim|गणना किया क्लेम
+Calculated Days|गणना किए दिन
+Calculation|गणना
+Cash Remaining|बचा हुआ कैश
+Cash Remaining:|बचा हुआ कैश:
+Category|श्रेणी
+Claim Already Received|क्लेम जो मिल चुका
+Claim Amount|क्लेम रकम
+Claim Note|क्लेम नोट
+Claim:|क्लेम:
+Company Auto Approval|कंपनी ऑटो मंज़ूरी
+Company Claim|कंपनी क्लेम
+Company Claim Amount|कंपनी क्लेम रकम
+Company Direct|कंपनी ने सीधे दिया
+Company Direct:|कंपनी ने सीधे दिया:
+Complete Trip & Save Final Closing|ट्रिप पूरी करें और अंतिम क्लोज़िंग सेव करें
+Convenience|कन्वेयंस
+Dashboard|डैशबोर्ड
+Date|तारीख
+Delete|हटाएं
+Description|विवरण
+Difference|अंतर
+Difference:|अंतर:
+Drag & drop to change the category order.|खींचकर (ड्रैग-ड्रॉप) श्रेणियों का क्रम बदल सकते हैं।
+End Date|अंतिम तारीख
+Exact|बराबर
+Example:|उदाहरण:
+Example: Delhi Site Visit|उदाहरण: दिल्ली साइट विज़िट
+Example: Dinner|उदाहरण: रात का खाना
+Example: Rahul|उदाहरण: राहुल
+Example: Hotel ₹1500/day × 4 days = ₹6000.|उदाहरण: होटल ₹1500/दिन × 4 दिन = ₹6000।
+Per person = ₹1500.|प्रति व्यक्ति = ₹1500।
+₹3000 hotel, Me + Rahul shared.|₹3000 होटल, मैं + Rahul में बंटा।
+I paid ₹3000:|मैंने ₹3000 दिए:
+Rahul paid ₹3000:|Rahul ने ₹3000 दिए:
+Expenses|खर्चे
+Export Backup|बैकअप एक्सपोर्ट करें
+Final Actual Cash With Me|मेरे पास अंतिम असल कैश
+Final Cash|अंतिम कैश
+Final Financial Position|अंतिम वित्तीय स्थिति
+Food|खाना
+From|किससे
+Funding Source|भुगतान का स्रोत
+Funding:|भुगतान:
+Hotel|होटल
+Import Backup|बैकअप इम्पोर्ट करें
+Manager Advance|मैनेजर एडवांस
+Manager Advance Received:|मैनेजर एडवांस मिला:
+Manager Advance Returned|मैनेजर एडवांस लौटाया
+Manager Advance Used:|मैनेजर एडवांस उपयोग:
+Manager Cash Remaining|मैनेजर कैश बचा
+Manager Cash Remaining:|मैनेजर कैश बचा:
+Manager Return Entered:|मैनेजर को लौटाया (दर्ज):
+Includes manager return, claim received and actual participant settlements.|मैनेजर को लौटाया, क्लेम मिला और असल हिसाब-भुगतान जोड़कर।
+My Pocket|मेरी जेब
+My Pocket Spend|मेरी जेब से खर्च
+My Pocket Spend:|मेरी जेब से खर्च:
+No advances.|कोई एडवांस नहीं।
+No expenses added yet.|अभी कोई खर्च नहीं जोड़ा।
+No manager advance recorded.|कोई मैनेजर एडवांस दर्ज नहीं।
+No participant settlement pending.|किसी सदस्य का हिसाब बाकी नहीं।
+No pending settlement.|कोई हिसाब बाकी नहीं।
+No settlement payments recorded.|कोई हिसाब-भुगतान दर्ज नहीं।
+Note|नोट
+Open Full Settlement|पूरा हिसाब खोलें
+Other|अन्य
+Other Participant|अन्य सदस्य
+Other Participant Paid:|अन्य सदस्य ने दिया:
+Others should give me|दूसरों को मुझे देना है
+I should give others|मुझे दूसरों को देना है
+Outstanding|बाकी
+Outstanding:|बाकी:
+Paid By|किसने दिया
+Paid By:|किसने दिया:
+Participant Name|सदस्य का नाम
+Participant Net Position|सदस्यों की नेट स्थिति
+Participant Position|सदस्य की स्थिति
+Participant account settled.|सदस्यों का हिसाब बराबर।
+Participants|सदस्य
+First select Site Start Date and End Date in the Dashboard.|पहले डैशबोर्ड में साइट की शुरू और अंतिम तारीख चुनें।
+Per day approved amount|प्रति दिन मंज़ूर रकम
+Per Person Share:|प्रति व्यक्ति हिस्सा:
+Export a backup before changing your phone or reinstalling the app.|फोन बदलने या ऐप दोबारा इंस्टॉल करने से पहले बैकअप एक्सपोर्ट कर लें।
+Quantity / Days|मात्रा / दिन
+Rate|दर
+Rate × Days|दर × दिन
+Rate × Quantity|दर × मात्रा
+Received|मिला
+Received:|मिला:
+Record Settlement|हिसाब दर्ज करें
+Remove|हटाएं
+Returned|लौटाया
+Returned:|लौटाया:
+Estimated cash remaining with me after all recorded adjustments|सभी दर्ज बदलावों के बाद मेरे पास बचा अनुमानित कैश
+Save Approval Rates|मंज़ूरी दरें सेव करें
+Save Claim Details|क्लेम विवरण सेव करें
+Save Site Details|साइट विवरण सेव करें
+Settled|बराबर
+Settlement History|हिसाब का इतिहास
+Shared With|किनके बीच बंटा
+Shared With:|किनके बीच बंटा:
+Site Days|साइट के दिन
+Select Site Start and End Date.|साइट की शुरू और अंतिम तारीख चुनें।
+Site Visit Duration:|साइट विज़िट अवधि:
+Site Visit End Date|साइट विज़िट अंतिम तारीख
+Site Visit Start Date|साइट विज़िट शुरू तारीख
+Source|स्रोत
+Start Date|शुरू तारीख
+To|किसको
+Total Actual Expense|कुल असल खर्च
+Total Amount|कुल रकम
+Total Approval|कुल मंज़ूरी
+Total Approval:|कुल मंज़ूरी:
+Total Received|कुल मिला
+Total Site Days|कुल साइट दिन
+Travel|सफर
+Trip / Site Details|ट्रिप / साइट विवरण
+Trip / Site Name|ट्रिप / साइट का नाम
+Trip History|ट्रिप इतिहास
+Trip Money Tracker V8 • Offline First • All data stored on this device|Trip Money Tracker V8 • ऑफ़लाइन • सारा डेटा इसी डिवाइस में सेव
+On completing the trip, a full copy of the current trip is saved in Trip History.|ट्रिप पूरी करने पर मौजूदा ट्रिप की पूरी कॉपी ट्रिप इतिहास में सेव हो जाएगी।
+Used|उपयोग
+Who Owes Whom|किसको किसे देना है
+You|आप
+per-day approved rate|प्रति-दिन मंज़ूर दर
+Enter the company's per-day approved rate. The total approval is calculated automatically after you select the Site Start and End Date on the Dashboard.|यहाँ कंपनी की प्रति-दिन मंज़ूर दर डालें। डैशबोर्ड में साइट की शुरू और अंतिम तारीख चुनते ही कुल मंज़ूरी अपने आप निकल जाएगी।
+should pay|भुगतान करेगा →
+₹ / Day|₹ / दिन
+⚠️ Complete Trip|⚠️ ट्रिप पूरी करें
+➕ Add Actual Expense|➕ असल खर्च जोड़ें
+🏢 Company|🏢 कंपनी
+🏢 Company Claim|🏢 कंपनी क्लेम
+💰 Approval Summary|💰 मंज़ूरी सारांश
+💰 Final Amount Preview|💰 अंतिम रकम झलक
+💵 Advance History|💵 एडवांस इतिहास
+💵 Daily Approved Rates|💵 रोज़ की मंज़ूर दरें
+💵 Manager|💵 मैनेजर
+💵 Manager Advance / Funds|💵 मैनेजर एडवांस / फंड
+💸 Actual Settlement Payments|💸 असल हिसाब-भुगतान
+💸 Record Actual Settlement|💸 असल हिसाब दर्ज करें
+💾 Backup|💾 बैकअप
+📅 Site Visit Period|📅 साइट विज़िट अवधि
+📊 Approval vs Actual|📊 मंज़ूरी बनाम असल
+📋 Approval|📋 मंज़ूरी
+📋 Auto Approval / Company Rates|📋 ऑटो मंज़ूरी / कंपनी दरें
+📋 Quick Financial Position|📋 तुरंत वित्तीय स्थिति
+📚 Completed Trip History|📚 पूरी हो चुकी ट्रिप का इतिहास
+🤝 Participant Settlement|🤝 सदस्यों का हिसाब
+🤝 Who Owes Whom|🤝 किसको किसे देना है
+🧾 Complete Expenses|🧾 पूरे खर्चे
+🧾 My Spending Details|🧾 मेरे खर्च का विवरण
+Site details saved.|साइट विवरण सेव हो गया।
+Approval days updated automatically.|मंज़ूरी के दिन अपने आप अपडेट हो गए।
+Daily approval rates saved.|रोज़ की मंज़ूर दरें सेव हो गईं।
+Claim details saved.|क्लेम विवरण सेव हो गया।
+Trip successfully completed.|ट्रिप सफलतापूर्वक पूरी हुई।
+The complete financial history has been saved.|पूरा वित्तीय इतिहास सेव हो गया है।
+Backup imported successfully.|बैकअप सफलतापूर्वक इम्पोर्ट हुआ।
+Invalid Trip Money Tracker backup.|यह Trip Money Tracker का सही बैकअप नहीं है।
+Could not read the backup file.|बैकअप फ़ाइल पढ़ी नहीं जा सकी।
+Enter the advance amount.|एडवांस की रकम डालें।
+Select at least one participant.|कम से कम एक सदस्य चुनें।
+End date cannot be before the start date.|अंतिम तारीख शुरू तारीख से पहले नहीं हो सकती।
+Enter the expense amount.|खर्च की रकम डालें।
+From and To cannot be the same.|'किससे' और 'किसको' एक नहीं हो सकते।
+This participant already has expense records.|इस सदस्य के खर्च दर्ज हैं, इसलिए हटा नहीं सकते।
+'Me' cannot be removed.|'Me' को हटाया नहीं जा सकता।
+Enter the participant name.|सदस्य का नाम डालें।
+Enter the settlement amount.|हिसाब की रकम डालें।
+Delete this expense?|यह खर्च हटाना है?
+This participant is already added.|यह सदस्य पहले से जुड़ा है।
+Complete the trip and save it to History?|ट्रिप पूरी करके इतिहास में सेव करें?
+Expenses, approval, advance, claim, settlement and final balance will all be saved.|खर्च, मंज़ूरी, एडवांस, क्लेम, हिसाब और अंतिम बैलेंस सब सेव होगा।
+Daily / Monthly|रोज़ / मासिक
+📅 Daily / Monthly Expense|📅 रोज़ / मासिक खर्च
+Type|प्रकार
+Expense|खर्च
+Income|आमदनी
+Salary|सैलरी
+Shopping|खरीदारी
+Bills|बिल
+Rent|किराया
+Health|सेहत
+Fun|मनोरंजन
+Add Entry|एंट्री जोड़ें
+Month|महीना
+Total Income|कुल आमदनी
+Total Expense|कुल खर्च
+Balance|बचत
+Category Summary|श्रेणी सारांश
+Entries|एंट्रियाँ
+Monthly Summary|मासिक सारांश
+No entries yet.|अभी कोई एंट्री नहीं।
+Delete this entry?|यह एंट्री हटानी है?
+Enter the amount.|रकम डालें।
+Example: Groceries|उदाहरण: राशन
+About|जानकारी
+ℹ️ About|ℹ️ जानकारी
+Free & open source (MIT)|मुफ़्त और ओपन सोर्स (MIT)
+Made by|बनाने वाले
+If you like this project, please give credits ⭐|अगर प्रोजेक्ट पसंद आए तो क्रेडिट ज़रूर दें ⭐
+Please keep the credits when you share or modify this project.|शेयर या बदलाव करते समय क्रेडिट बनाए रखें।
+⭐ Star on GitHub|⭐ GitHub पर Star करें
+📸 Follow on Instagram|📸 Instagram पर फ़ॉलो करें
+No completed trip history yet.|अभी कोई पूरी हुई ट्रिप का इतिहास नहीं है।
+Settlement paid|हिसाब का भुगतान
+Manager|मैनेजर
+🧳 Trip|🧳 ट्रिप
+🧳 Trip ▸|🧳 ट्रिप ▸
+📁 More ▸|📁 और ▸
+📅 Daily / Monthly|📅 रोज़ / मासिक
+📅 This Month|📅 इस महीने
+Recent Entries|हाल की एंट्रियाँ
+Open Daily / Monthly|रोज़ / मासिक खोलें
+📖 How to use (tab by tab)|📖 कैसे इस्तेमाल करें (टैब के हिसाब से)
+Dashboard – first set the trip name, dates and people; see trip and monthly totals together.|डैशबोर्ड – पहले ट्रिप का नाम, तारीखें और लोग डालें; ट्रिप और महीने का हिसाब साथ में देखें।
+Daily / Monthly – add daily expense, income or salary and see month-wise totals.|रोज़ / मासिक – रोज़ का खर्च, आमदनी या सैलरी जोड़ें और महीने का कुल हिसाब देखें।
+Auto Approval – enter the company's per-day approved rates for each category.|ऑटो मंज़ूरी – हर श्रेणी की कंपनी की प्रति-दिन मंज़ूर दरें डालें।
+Expenses – add every trip expense: who paid, funding source and who shares it.|खर्चे – ट्रिप का हर खर्च जोड़ें: किसने दिया, पैसा कहाँ से आया और किनके बीच बंटा।
+Advance & Funds – record the manager advance you received; see used and remaining cash.|एडवांस और फंड – मैनेजर से मिला एडवांस दर्ज करें; उपयोग और बचा कैश देखें।
+Who Owes Whom – see who should pay whom and record the actual payments.|किसको किसे देना है – देखें कौन किसे कितना देगा और असल भुगतान दर्ज करें।
+Company Claim – check the calculated claim; enter the amount received and returned.|कंपनी क्लेम – गणना किया क्लेम देखें; मिली और लौटाई रकम दर्ज करें।
+Trip History – after "Complete Trip" the full closing is saved here; backup and import are also here.|ट्रिप इतिहास – "ट्रिप पूरी करें" के बाद पूरा क्लोज़िंग यहाँ सेव होता है; बैकअप/इम्पोर्ट भी यहीं है।
+About – credits and links.|जानकारी – क्रेडिट और लिंक।`};
+const ENF=`Abhi koi completed trip history nahi hai.|No completed trip history yet.
+Approval ke andar bacha amount|Amount saved within approval
+Approval se extra expense|Expense above approval
+Auto Approval ke according eligible amount yahan automatically calculate hoga. Actual expense agar approval se kam hai, claim actual eligible expense ke according hoga.|The eligible amount as per Auto Approval is calculated here automatically. If actual expense is lower than approval, the claim is based on the actual eligible expense.
+Drag & Drop karke category ka order change kar sakte ho.|Drag & drop to change the category order.
+Maine ₹3000 pay kiya:|I paid ₹3000:
+Rahul ne ₹3000 pay kiya:|Rahul paid ₹3000:
+Manager return, claim received aur actual participant settlements ko include karke.|Includes manager return, claim received and actual participant settlements.
+Pehle Dashboard mein Site Start Date aur End Date select karo.|First select Site Start Date and End Date in the Dashboard.
+Phone change ya app reinstall se pehle backup export karna recommended hai.|Export a backup before changing your phone or reinstalling the app.
+Sab recorded adjustments ke baad estimated cash remaining with Me|Estimated cash remaining with me after all recorded adjustments
+Site Start aur End Date select karo.|Select Site Start and End Date.
+Trip complete karne par current trip ki complete copy Trip History mein save ho jayegi.|On completing the trip, a full copy of the current trip is saved in Trip History.
+Advance amount enter karo.|Enter the advance amount.
+At least one participant select karo.|Select at least one participant.
+Backup file read nahi ho payi.|Could not read the backup file.
+End date Start date se pehle nahi ho sakti.|End date cannot be before the start date.
+Expense amount enter karo.|Enter the expense amount.
+From aur To same nahi ho sakte.|From and To cannot be the same.
+Is participant ka expense record already hai.|This participant already has expense records.
+Me ko remove nahi kar sakte.|'Me' cannot be removed.
+Participant name enter karo.|Enter the participant name.
+Settlement amount enter karo.|Enter the settlement amount.
+Ye expense delete karna hai?|Delete this expense?
+Ye participant already added hai.|This participant is already added.
+Approval days automatically update ho gaye.|Approval days updated automatically.
+Trip complete karke History mein save karna hai?|Complete the trip and save it to History?
+Expenses + Approval + Advance + Claim + Settlement + Final Balance sab save hoga.|Expenses, approval, advance, claim, settlement and final balance will all be saved.
+Complete financial history save ho gayi hai.|The complete financial history has been saved.`;
+(()=>{
+ const parse=(s,o)=>s.split("\n").forEach(l=>{const i=l.indexOf("|");if(i>0)o[l.slice(0,i)]=l.slice(i+1)});
+ const EN={},D={};parse(ENF,EN);for(const k in TXT){D[k]={};parse(TXT[k],D[k])}
+ const R={hi:[[/^Should pay (.+)$/,"देना है $1"],[/^Should receive (.+)$/,"मिलना है $1"],[/^(.+) under approval$/,"$1 मंज़ूरी से कम"],[/^(.+) over approval$/,"$1 मंज़ूरी से ज़्यादा"],[/^(.+) × (\d+) days$/,"$1 × $2 दिन"],[/^(\d+) day\(s\)$/,"$1 दिन"]]};
+ let lang=localStorage.getItem("ec_lang");if(!LANGS[lang])lang="en";
+ function tr(s){
+  const e=EN[s]||s;if(lang==="en")return e;
+  const d=D[lang];if(d[e])return d[e];
+  let m=e.match(/^(\d{4}-\d\d-\d\d) • (.+)$/);if(m)return m[1]+" • "+tr(m[2]);
+  for(const[r,v]of R[lang]||[])if(r.test(e))return e.replace(r,v);
+  return e;
+ }
+ const O=new WeakMap();
+ function nodeTr(n){
+  const p=n.parentNode&&n.parentNode.nodeName;if(p==="SCRIPT"||p==="STYLE"||p==="TEXTAREA")return;
+  const v=n.nodeValue,i=O.get(n),o=i&&i.t===v?i.o:v,m=o.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2].replace(/\s+/g," ");
+  if(!core)return;const t=tr(core),out=t===core?o:m[1]+t+m[3];
+  if(out!==v)n.nodeValue=out;if(out!==o)O.set(n,{o,t:out});else O.delete(n);
+ }
+ function attrTr(e){
+  if(!e.getAttribute||!e.hasAttribute("placeholder"))return;
+  const v=e.getAttribute("placeholder"),o=e._pt===v?e._po:v,t=tr(o.trim());
+  e._po=o;e._pt=t;if(t!==v)e.setAttribute("placeholder",t);
+ }
+ function walk(root){
+  const w=document.createTreeWalker(root,5);let n;
+  while(n=w.nextNode())n.nodeType===3?nodeTr(n):attrTr(n);
+  if(root.nodeType===1)attrTr(root);
+ }
+ const ob=new MutationObserver(rs=>rs.forEach(r=>{
+  if(r.type==="characterData")nodeTr(r.target);
+  else r.addedNodes.forEach(n=>n.nodeType===3?nodeTr(n):walk(n));
+ }));
+ const sel=document.getElementById("langSel");
+ sel.innerHTML=Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k]}</option>`).join("");
+ sel.value=lang;document.documentElement.lang=lang;
+ sel.onchange=()=>{lang=sel.value;localStorage.setItem("ec_lang",lang);document.documentElement.lang=lang;walk(document.body)};
+ const A=window.alert.bind(window),C=window.confirm.bind(window);
+ const tm=s=>String(s).split("\n").map(l=>{const c=l.trim();return c?l.replace(c,()=>tr(c)):l}).join("\n");
+ window.alert=m=>A(tm(m));window.confirm=m=>C(tm(m));
+ walk(document.body);
+ ob.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+
+</body>
+</html>
