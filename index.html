@@ -1,0 +1,396 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"> <title>Trip Money Tracker</title> <style> *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; } body{ margin:0; font-family:Arial,Helvetica,sans-serif; background:#f4f6f8; color:#17202a; } header{ background:linear-gradient(135deg,#17202a,#263746); color:white; padding:18px 15px; position:sticky; top:0; z-index:20; box-shadow:0 3px 12px rgba(0,0,0,.18); } .header-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; } header h1{ margin:0; font-size:21px; } header small{ opacity:.8; } .icon-btn{ border:0; background:rgba(255,255,255,.15); color:white; width:42px; height:42px; border-radius:12px; font-size:21px; } nav{ display:flex; gap:7px; overflow-x:auto; padding:10px 0 2px; } nav button{ flex:0 0 auto; border:0; background:rgba(255,255,255,.12); color:white; padding:9px 13px; border-radius:20px; font-weight:bold; } nav button.active{ background:white; color:#17202a; } main{ max-width:900px; margin:auto; padding:14px; } .page{ display:none; } .page.active{ display:block; } .card{ background:white; border-radius:16px; padding:15px; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,.07); } .card h2{ font-size:17px; margin:0 0 12px; } .card h3{ font-size:15px; margin:10px 0; } .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; } .grid3{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; } label{ display:block; font-size:12px; color:#66717c; margin-bottom:5px; font-weight:bold; } input,select,textarea{ width:100%; padding:11px; border:1px solid #d9dee3; border-radius:10px; background:#fff; font-size:14px; outline:none; } textarea{ min-height:70px; resize:vertical; } input:focus,select:focus,textarea:focus{ border-color:#5b8def; } button{ cursor:pointer; } .primary{ width:100%; border:0; background:#1769e0; color:white; padding:12px; border-radius:11px; font-weight:bold; font-size:14px; } .success{ background:#168a55; } .danger{ background:#d93025; } .warning{ background:#e58a00; } .secondary{ border:1px solid #ccd3da; background:white; color:#263746; padding:10px 12px; border-radius:10px; font-weight:bold; } .small-btn{ border:0; padding:7px 9px; border-radius:8px; font-size:12px; font-weight:bold; margin:2px; } .stat{ padding:12px; background:#f7f9fb; border-radius:12px; } .stat .value{ font-size:20px; font-weight:bold; margin-top:4px; } .stat .label{ margin:0; } .green{ color:#168a55; } .red{ color:#d93025; } .orange{ color:#e58a00; } .blue{ color:#1769e0; } .muted{ color:#6d7780; font-size:12px; } .badge{ display:inline-block; padding:4px 8px; border-radius:20px; font-size:11px; font-weight:bold; background:#eef2f6; margin:2px; } .expense-card{ border:1px solid #e1e6eb; border-radius:13px; padding:13px; margin-bottom:10px; } .expense-top{ display:flex; justify-content:space-between; gap:10px; } .expense-title{ font-weight:bold; font-size:15px; } .amount{ font-weight:bold; white-space:nowrap; } .calc-box{ background:#f7f9fb; padding:9px; border-radius:9px; margin:9px 0; font-size:13px; } .person-row, .history-row, .settlement-row{ padding:11px 0; border-bottom:1px solid #edf0f2; } .person-row:last-child, .history-row:last-child, .settlement-row:last-child{ border-bottom:0; } .flex{ display:flex; justify-content:space-between; align-items:center; gap:10px; } .empty{ text-align:center; padding:30px 10px; color:#7b858d; } .alert{ padding:11px; border-radius:10px; background:#fff4d8; color:#805d00; font-size:13px; margin-bottom:12px; } .success-box{ padding:12px; border-radius:10px; background:#e9f8f0; color:#176b46; font-size:13px; } .history-card{ border:1px solid #dfe5ea; border-radius:14px; padding:13px; margin-bottom:10px; } .history-card.completed{ border-left:5px solid #168a55; } .breakdown-item{ padding:9px; background:#f7f9fb; border-radius:9px; margin:6px 0; } .divider{ height:1px; background:#e9edf0; margin:12px 0; } .sticky-actions{ position:sticky; bottom:10px; z-index:10; } @media(max-width:550px){ .grid3{ grid-template-columns:1fr 1fr; } } .grp{margin:22px 2px 10px;font-size:14px;letter-spacing:.6px;color:#1769e0;border-bottom:2px solid #1769e033;padding-bottom:6px;scroll-margin-top:130px}
+.navgrp{flex:0 0 auto;align-self:center;font-size:11px;font-weight:bold;color:rgba(255,255,255,.65);padding:0 2px;white-space:nowrap}
+header select{width:auto;max-width:110px;padding:8px;font-size:13px;border:0;border-radius:10px;background:rgba(255,255,255,.15);color:#fff}header select option{color:#17202a}
+details.card summary{padding:2px}a{color:#1769e0;font-weight:bold}
+</style> </head> <body> <header> <div class="header-row"> <div> <h1>💰 Trip Money Tracker</h1> <small id="headerTripName">New Trip</small> </div> <div style="display:flex;gap:8px;align-items:center"><select id="langSel"></select><button class="icon-btn" onclick="showPage('history')">🕘</button></div> </div> <nav>
+<button id="navDashboard" class="active" onclick="showPage('dashboard')">Dashboard</button>
+<button id="navDaily" onclick="showPage('daily')">Daily / Monthly</button>
+<span class="navgrp">🧳 Trip ▸</span>
+<button id="navExpenses" onclick="showPage('expenses')">Expenses</button>
+<button id="navSettlement" onclick="showPage('settlement')">Settlement</button>
+<span class="navgrp">📁 More ▸</span>
+<button id="navHistory" onclick="showPage('history')">Trip History</button>
+<button id="navAbout" onclick="showPage('about')">About</button>
+</nav> </header> <main> <!-- ================= DASHBOARD ================= --> <section id="dashboard" class="page active"> <div id="noTripAlert" class="alert" style="display:none"> No active trip. Start a new trip below. </div>
+<div style="display:flex;gap:8px;margin-bottom:6px"><button class="secondary" style="flex:1" onclick="jump('grpTrip')">🧳 Trip</button><button class="secondary" style="flex:1" onclick="jump('grpDaily')">📅 Daily / Monthly</button></div>
+<h2 class="grp" id="grpTrip">🧳 Trip</h2> <div class="card"> <h2>🧳 Current Trip</h2> <div class="grid"> <div> <label>Trip Name</label> <input id="tripName" placeholder="Example: Goa Trip"> </div> <div> <label>Destination</label> <input id="tripDestination" placeholder="Example: Goa"> </div> <div> <label>Trip Start</label> <input id="tripStart" type="date"> </div> <div> <label>Trip End</label> <input id="tripEnd" type="date"> </div> </div> <br> <div> <label>Approved / Planned Budget ₹</label> <input id="approvedBudget" type="number" min="0" placeholder="0"> </div> <br> <button class="primary" onclick="saveTrip()">💾 Save Trip Details</button> </div> <div class="card"> <h2>👥 Participants</h2> <div id="peopleList"></div> <div class="grid"> <input id="newPerson" placeholder="Add person e.g. Arnab"> <button class="secondary" onclick="addPerson()">＋ Add Person</button> </div> </div> <div class="grid2"> <div class="card"> <div class="stat"> <div class="label">Total Trip Expense</div> <div class="value blue" id="totalExpense">₹0</div> </div> </div> <div class="card"> <div class="stat"> <div class="label">Company Paid</div> <div class="value orange" id="companyPaid">₹0</div> </div> </div> </div> <div class="grid"> <div class="card"> <div class="stat"> <div class="label">My Paid</div> <div class="value" id="myPaid">₹0</div> </div> </div> <div class="card"> <div class="stat"> <div class="label">Others Paid</div> <div class="value" id="othersPaid">₹0</div> </div> </div> </div> <div class="card"> <h2>📊 Person Summary</h2> <div id="personSummary"></div> </div> <div class="card"> <h2>📂 Category Summary</h2> <div id="categorySummary"></div> </div> <div class="card"> <h2>💸 Current Outstanding</h2> <div id="dashboardOutstanding"></div> </div> <div class="card"> <h2>🔐 Trip Completion</h2> <p class="muted"> Trip complete hone ke baad is trip ki saari details permanent Trip History mein save ho jayengi aur current tracker automatically ek new blank trip bana dega. </p> <button class="primary success" onclick="completeTrip()"> ✅ Complete This Trip & Save to History </button> </div>
+<h2 class="grp" id="grpDaily">📅 Daily / Monthly</h2>
+<div class="card"><div class="flex"><h2 style="margin:0">📅 This Month</h2><span class="muted" id="dashMonthLbl"></span></div><br>
+<div class="grid3" id="dashMonthStats"></div><h3>Recent Entries</h3><div id="dashRecent"></div><br>
+<button class="primary" onclick="goDaily()">Open Daily / Monthly</button></div>
+<details class="card"><summary style="font-weight:bold;cursor:pointer">📖 How to use (tab by tab)</summary><ol style="line-height:1.7;padding-left:20px"><li>Dashboard – set the trip name, dates and people; see the trip and this month's totals together.</li><li>Daily / Monthly – add daily expense, income or salary and see month-wise totals.</li><li>Expenses – add every trip expense: who paid, how it is calculated and who shares it.</li><li>Settlement – see who owes whom, record returned money and check the settlement history.</li><li>Trip History – after "Complete This Trip" the full trip is saved here; you can view or export it.</li><li>About – credits, links and full backup / restore.</li></ol></details>
+ </section> <!-- ================= EXPENSES ================= --> <section id="expenses" class="page"> <div class="card"> <h2 id="expenseFormTitle">➕ Add Expense</h2> <input type="hidden" id="editingExpenseId"> <div class="grid"> <div> <label>Expense Date</label> <input id="expenseDate" type="date"> </div> <div> <label>Category</label> <select id="expenseCategory"> <option value="Food">Food</option> <option value="Hotel">Hotel</option> <option value="Travel">Travel</option> <option value="Scooty">Scooty</option> <option value="Convenience">Convenience</option> <option value="Other">Other</option> </select> </div> </div> <br> <div> <label>Description / What is this payment for?</label> <input id="expenseDescription" placeholder="Example: Hotel Room / Scooty Rent / Dinner"> </div> <br> <div> <label>Calculation Type</label> <select id="calcType" onchange="updateCalcFields()"> <option value="total">Total Amount</option> <option value="rate_quantity">Rate × Quantity</option> <option value="rate_days">Rate × Days / Duration</option> </select> </div> <br> <div id="totalFields"> <label>Total Amount ₹</label> <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="1500"> </div> <div id="quantityFields" style="display:none"> <div class="grid"> <div> <label>Rate ₹</label> <input id="expenseRate" type="number" min="0" step="0.01"> </div> <div> <label>Quantity</label> <input id="expenseQuantity" type="number" min="0" step="0.01" value="1"> </div> </div> <br> <label>Unit</label> <input id="expenseUnit" placeholder="Example: meal / item / person"> </div> <div id="daysFields" style="display:none"> <div class="grid"> <div> <label>Rate ₹ per day</label> <input id="dayRate" type="number" min="0" step="0.01" oninput="previewCalculation()"> </div> <div> <label>Duration Unit</label> <select id="durationUnit" onchange="previewCalculation()"> <option value="day">Day</option> <option value="night">Night</option> </select> </div> </div> <br> <div class="grid"> <div> <label>Start Date</label> <input id="durationStart" type="date" onchange="previewCalculation()"> </div> <div> <label>End Date</label> <input id="durationEnd" type="date" onchange="previewCalculation()"> </div> </div> <div id="durationPreview" class="calc-box"> Enter start date, end date and rate. </div> </div> <div id="liveCalculation" class="calc-box" style="margin-top:12px"> Calculation preview will appear here. </div> <br> <div class="grid"> <div> <label>Paid By</label> <select id="paidBy"></select> </div> <div> <label>Participants / Shared With</label> <div id="participantChecks"></div> </div> </div> <br> <div> <label>Notes</label> <textarea id="expenseNotes" placeholder="Optional details..."></textarea> </div> <br> <button class="primary" id="expenseSaveBtn" onclick="saveExpense()"> 💾 Save Expense </button> <button class="secondary" id="expenseCancelBtn" onclick="cancelExpenseEdit()" style="display:none;width:100%;margin-top:8px"> Cancel Edit </button> </div> <div class="card"> <div class="flex"> <h2>🧾 All Expenses</h2> <span class="badge" id="expenseCount">0 items</span> </div> <div id="expenseList"></div> </div> </section> <!-- ================= SETTLEMENT ================= --> <section id="settlement" class="page"> <div class="card"> <h2>💸 Record Return / Settlement</h2> <div class="grid"> <div> <label>Date</label> <input id="settlementDate" type="date"> </div> <div> <label>From</label> <select id="settlementFrom"></select> </div> <div> <label>To</label> <select id="settlementTo"></select> </div> <div> <label>Amount ₹</label> <input id="settlementAmount" type="number" min="0" step="0.01"> </div> </div> <br> <label>Note</label> <input id="settlementNote" placeholder="Example: Hotel + Scooty payment returned"> <br><br> <button class="primary success" onclick="addSettlement()"> 💰 Record Settlement </button> <div id="settlementHint" class="calc-box" style="margin-top:10px"></div> </div> <div class="card"> <h2>📌 Current Item-wise Outstanding</h2> <div id="settlementOutstanding"></div> </div> <div class="card"> <h2>📜 Settlement History</h2> <div id="settlementHistory"></div> </div> </section> <!-- ================= HISTORY ================= --> <section id="history" class="page"> <div class="card"> <h2>🕘 Trip History</h2> <p class="muted"> Complete kiye gaye saare trips yahan permanently saved rahenge. Kisi bhi purane trip ko kabhi bhi open karke complete details dekhi ja sakti hain. </p> <div id="tripHistoryList"></div> </div> <div id="historyDetail"></div> </section> <section id="daily" class="page">
+<div class="card"><h2>📅 Daily / Monthly Expense</h2>
+<div class="grid">
+<div><label>Type</label><select id="dType"><option value="Expense">Expense</option><option value="Income">Income</option><option value="Salary">Salary</option></select></div>
+<div><label>Amount ₹</label><input id="dAmount" type="number" min="0" step="0.01" placeholder="0"></div>
+<div><label>Category</label><select id="dCat"></select></div>
+<div><label>Date</label><input id="dDate" type="date"></div>
+</div><br>
+<label>Note</label><input id="dNote" placeholder="Example: Groceries"><br><br>
+<button class="primary" onclick="addDaily()">Add Entry</button></div>
+<div class="card"><label>Month</label><input id="dMonth" type="month" onchange="renderDaily()"><br><br><div class="grid3" id="dStats"></div></div>
+<div class="card"><h2>Category Summary</h2><div id="dCatSum"></div></div>
+<div class="card"><h2>Entries</h2><div id="dList"></div></div>
+<div class="card"><h2>Monthly Summary</h2><div id="dMonthly"></div></div>
+</section>
+<section id="about" class="page">
+<div class="card" style="text-align:center;line-height:2">
+<h2>ℹ️ About</h2>
+<div class="muted">Free & open source (MIT)</div>
+<div>Made by <b>Azad Kumar</b></div>
+<div><a href="https://github.com/Akumar011992" target="_blank" rel="noopener">GitHub: Akumar011992</a></div>
+<div><a href="https://instagram.com/ak_demon001" target="_blank" rel="noopener">Instagram: @ak_demon001</a></div>
+<div class="divider"></div>
+<div>If you like this project, please give credits ⭐</div>
+<div class="muted">Please keep the credits when you share or modify this project.</div><br>
+<button class="primary" onclick="window.open('https://github.com/Akumar011992/expense-closing','_blank')">⭐ Star on GitHub</button>
+<button class="primary success" style="margin-top:8px" onclick="window.open('https://instagram.com/ak_demon001','_blank')">📸 Follow on Instagram</button>
+</div>
+<div class="card"><h2>💾 Backup / Restore</h2>
+<p class="muted">Export a backup before changing your phone or reinstalling the app. It includes trips, history and daily / monthly entries.</p>
+<button class="primary" onclick="exportAll()">Export All Data</button><br><br>
+<label>Import Backup</label><input type="file" accept=".json,application/json" onchange="importAll(this)"></div>
+</section>
+</main> <script> /* ========================================================= STORAGE ========================================================= */ const STORAGE_KEY = "tripMoneyTrackerV5"; const OLD_V4_KEY = "tripMoneyTrackerV4"; const OLD_V3_KEY = "tripMoneyTrackerV3"; let data = { version: 5, trip:{ name:"", destination:"", start:"", end:"", approved:0 }, people:["Me"], expenses:[], settlements:[], history:[] }; /* ========================================================= BASIC HELPERS ========================================================= */ function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); } function money(n){ return "₹" + Number(n || 0).toLocaleString("en-IN",{ minimumFractionDigits:0, maximumFractionDigits:2 }); } function esc(value){ return String(value ?? "") .replaceAll("&","&amp;") .replaceAll("<","&lt;") .replaceAll(">","&gt;") .replaceAll('"',"&quot;") .replaceAll("'","&#039;"); } function today(){ const d = new Date(); return d.toISOString().slice(0,10); } function dateText(d){ if(!d) return "-"; const x = new Date(d + "T00:00:00"); if(isNaN(x)) return d; return x.toLocaleDateString("en-IN",{ day:"2-digit", month:"short", year:"numeric" }); } function daysBetweenInclusive(start,end){ if(!start || !end) return 0; const a = new Date(start+"T00:00:00"); const b = new Date(end+"T00:00:00"); const diff = Math.round((b-a)/86400000); return diff >= 0 ? diff+1 : 0; } function saveData(){ localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); } function loadData(){ const saved = localStorage.getItem(STORAGE_KEY); if(saved){ try{ data = JSON.parse(saved); normalizeData(); return; }catch(e){} } /* Try V4 migration */ const oldV4 = localStorage.getItem(OLD_V4_KEY); if(oldV4){ try{ const old = JSON.parse(oldV4); data.trip = old.trip || data.trip; data.people = old.people || ["Me"]; data.expenses = (old.expenses || []).map(e=>({ id:e.id || uid(), date:e.date || today(), category:e.category || "Other", description:e.description || "", calcType:"total", amount:Number(e.amount||0), rate:0, quantity:1, unit:"unit", startDate:e.date || today(), endDate:e.date || today(), durationDays:1, durationUnit:"day", paidBy:e.paidBy || "Me", participants:e.participants || ["Me"], notes:e.notes || "", createdAt:Date.now(), changes:[] })); data.settlements = (old.settlements || []).map(s=>({ id:s.id || uid(), date:s.date || today(), from:s.from, to:s.to, amount:Number(s.amount||0), note:s.note || "", allocations:[] })); normalizeData(); saveData(); return; }catch(e){} } /* Try V3 migration */ const oldV3 = localStorage.getItem(OLD_V3_KEY); if(oldV3){ try{ const old = JSON.parse(oldV3); data.trip = old.trip || data.trip; data.people = old.people || ["Me"]; data.expenses = (old.expenses || []).map(e=>({ id:e.id || uid(), date:e.date || today(), category:e.category || "Other", description:e.description || "", calcType:"total", amount:Number(e.amount||0), rate:0, quantity:1, unit:"unit", startDate:e.date || today(), endDate:e.date || today(), durationDays:1, durationUnit:"day", paidBy:e.paidBy || "Me", participants:e.participants || ["Me"], notes:e.notes || "", createdAt:Date.now(), changes:[] })); data.settlements = (old.settlements || []).map(s=>({ id:s.id || uid(), date:s.date || today(), from:s.from, to:s.to, amount:Number(s.amount||0), note:s.note || "", allocations:[] })); normalizeData(); saveData(); return; }catch(e){} } saveData(); } function normalizeData(){ if(!data.trip) data.trip={name:"",destination:"",start:"",end:"",approved:0}; if(!Array.isArray(data.people) || !data.people.length){ data.people=["Me"]; } if(!data.people.includes("Me")){ data.people.unshift("Me"); } if(!Array.isArray(data.expenses)) data.expenses=[]; if(!Array.isArray(data.settlements)) data.settlements=[]; if(!Array.isArray(data.history)) data.history=[]; data.expenses.forEach(e=>{ e.id ||= uid(); e.calcType ||= "total"; e.amount = Number(e.amount || 0); e.rate = Number(e.rate || 0); e.quantity = Number(e.quantity || 1); e.unit ||= "unit"; e.startDate ||= e.date || today(); e.endDate ||= e.date || e.startDate; e.durationDays ||= daysBetweenInclusive(e.startDate,e.endDate) || 1; e.durationUnit ||= "day"; e.participants ||= ["Me"]; e.changes ||= []; }); data.settlements.forEach(s=>{ s.id ||= uid(); s.amount = Number(s.amount||0); s.allocations ||= []; }); } /* ========================================================= TRIP ========================================================= */ function loadTripForm(){ document.getElementById("tripName").value=data.trip.name || ""; document.getElementById("tripDestination").value=data.trip.destination || ""; document.getElementById("tripStart").value=data.trip.start || ""; document.getElementById("tripEnd").value=data.trip.end || ""; document.getElementById("approvedBudget").value=data.trip.approved || ""; document.getElementById("headerTripName").textContent = data.trip.name || "New Trip"; } function saveTrip(){ data.trip.name=document.getElementById("tripName").value.trim(); data.trip.destination=document.getElementById("tripDestination").value.trim(); data.trip.start=document.getElementById("tripStart").value; data.trip.end=document.getElementById("tripEnd").value; data.trip.approved=Number(document.getElementById("approvedBudget").value||0); saveData(); renderAll(); alert("Trip details saved."); } /* ========================================================= PEOPLE ========================================================= */ function addPerson(){ const input=document.getElementById("newPerson"); const name=input.value.trim(); if(!name){ alert("Person name enter karo."); return; } if(data.people.some(p=>p.toLowerCase()===name.toLowerCase())){ alert("Ye person already added hai."); return; } data.people.push(name); input.value=""; saveData(); renderAll(); } function removePerson(name){ if(name==="Me"){ alert("Me ko remove nahi kar sakte."); return; } const used=data.expenses.some(e=> e.paidBy===name || (e.participants||[]).includes(name) ); if(used){ alert("Ye person existing expense mein use ho raha hai. Pehle related expenses edit karo."); return; } data.people=data.people.filter(p=>p!==name); saveData(); renderAll(); } function renderPeople(){ const box=document.getElementById("peopleList"); box.innerHTML=data.people.map(p=>` <span class="badge"> ${esc(p)} ${p!=="Me" ? `<button style="border:0;background:none" onclick="removePerson('${esc(p)}')">✕</button>` : ""} </span> `).join(""); } /* ========================================================= EXPENSE CALCULATION ========================================================= */ function getExpenseTotal(e){ if(e.calcType==="rate_quantity"){ return Number(e.rate||0)*Number(e.quantity||0); } if(e.calcType==="rate_days"){ const days=daysBetweenInclusive(e.startDate,e.endDate); return Number(e.rate||0)*days; } return Number(e.amount||0); } function getExpenseDays(e){ if(e.calcType!=="rate_days") return 0; return daysBetweenInclusive(e.startDate,e.endDate); } function getExpenseShare(e){ const participants=(e.participants||[]).filter(Boolean); if(!participants.length) return 0; return getExpenseTotal(e)/participants.length; } function getExpenseDebtEdges(e){ if(e.paidBy==="Company") return []; const participants=(e.participants||[]).filter(Boolean); const share=getExpenseShare(e); return participants .filter(p=>p!==e.paidBy) .map(p=>({ from:p, to:e.paidBy, amount:share, expenseId:e.id })); } /* ========================================================= SETTLEMENT ALLOCATION ========================================================= */ function getSettledAmountForExpense(e,from,to){ let total=0; data.settlements.forEach(s=>{ if(s.from!==from || s.to!==to) return; (s.allocations||[]).forEach(a=>{ if(a.expenseId===e.id){ total+=Number(a.amount||0); } }); }); return total; } function buildOutstandingEdges(){ const result=[]; data.expenses.forEach(e=>{ const edges=getExpenseDebtEdges(e); edges.forEach(edge=>{ const settled=getSettledAmountForExpense( e, edge.from, edge.to ); const remaining=Math.max( 0, edge.amount-settled ); if(remaining>0.005){ result.push({ ...edge, gross:edge.amount, settled, remaining }); } }); }); return result; } function pairOutstanding(from,to){ let total=0; buildOutstandingEdges().forEach(e=>{ if(e.from===from && e.to===to){ total+=e.remaining; } if(e.from===to && e.to===from){ total-=e.remaining; } }); return total; } function allocateSettlement(from,to,amount){ let remaining=amount; const allocations=[]; const debts=[]; data.expenses .slice() .sort((a,b)=> String(a.date).localeCompare(String(b.date)) ) .forEach(e=>{ getExpenseDebtEdges(e).forEach(edge=>{ if(edge.from!==from || edge.to!==to) return; const already=getSettledAmountForExpense( e, from, to ); const available=Math.max( 0, edge.amount-already ); if(available>0.005){ debts.push({ expenseId:e.id, available }); } }); }); for(const debt of debts){ if(remaining<=0.005) break; const use=Math.min( remaining, debt.available ); allocations.push({ expenseId:debt.expenseId, amount:use }); remaining-=use; } return { allocations, remaining }; } /* ========================================================= EXPENSE FORM ========================================================= */ function populatePaidBy(){ const select=document.getElementById("paidBy"); const current=select.value; select.innerHTML = `<option value="Company">Company</option>`+ data.people.map(p=> `<option value="${esc(p)}">${esc(p)}</option>` ).join(""); if(current && [...select.options].some(o=>o.value===current)){ select.value=current; } } function renderParticipantChecks(selected=[]){ const box=document.getElementById("participantChecks"); box.innerHTML=data.people.map(p=>` <label style="display:block;font-weight:normal;color:#17202a;margin:5px 0"> <input type="checkbox" class="participant" value="${esc(p)}" ${selected.includes(p)?"checked":""} style="width:auto" > ${esc(p)} </label> `).join(""); } function updateCalcFields(){ const type=document.getElementById("calcType").value; document.getElementById("totalFields").style.display = type==="total" ? "block":"none"; document.getElementById("quantityFields").style.display = type==="rate_quantity" ? "block":"none"; document.getElementById("daysFields").style.display = type==="rate_days" ? "block":"none"; previewCalculation(); } function previewCalculation(){ const type=document.getElementById("calcType").value; let total=0; let text=""; if(type==="total"){ total=Number( document.getElementById("expenseAmount").value||0 ); text=`Total Amount = ${money(total)}`; } if(type==="rate_quantity"){ const rate=Number( document.getElementById("expenseRate").value||0 ); const qty=Number( document.getElementById("expenseQuantity").value||0 ); const unit=document.getElementById("expenseUnit").value || "unit"; total=rate*qty; text= `${money(rate)} × ${qty} ${esc(unit)} = <b>${money(total)}</b>`; } if(type==="rate_days"){ const rate=Number( document.getElementById("dayRate").value||0 ); const start=document.getElementById("durationStart").value; const end=document.getElementById("durationEnd").value; const unit=document.getElementById("durationUnit").value; const days=daysBetweenInclusive(start,end); total=rate*days; if(days){ document.getElementById("durationPreview").innerHTML= `Duration: <b>${days} ${unit}${days>1?"s":""}</b><br>`+ `${money(rate)} × ${days} = <b>${money(total)}</b>`; text= `${money(rate)} / ${unit} × ${days} = <b>${money(total)}</b>`; }else{ document.getElementById("durationPreview").textContent= "Valid start and end date select karo."; text="Duration calculation pending."; } } document.getElementById("liveCalculation").innerHTML=text; } function clearExpenseForm(){ document.getElementById("editingExpenseId").value=""; document.getElementById("expenseFormTitle").textContent="➕ Add Expense"; document.getElementById("expenseDate").value=today(); document.getElementById("expenseCategory").value="Food"; document.getElementById("expenseDescription").value=""; document.getElementById("calcType").value="total"; document.getElementById("expenseAmount").value=""; document.getElementById("expenseRate").value=""; document.getElementById("expenseQuantity").value="1"; document.getElementById("expenseUnit").value="unit"; document.getElementById("dayRate").value=""; document.getElementById("durationStart").value=today(); document.getElementById("durationEnd").value=today(); document.getElementById("durationUnit").value="day"; document.getElementById("expenseNotes").value=""; populatePaidBy(); document.getElementById("paidBy").value="Me"; renderParticipantChecks(["Me"]); document.getElementById("expenseSaveBtn").textContent="💾 Save Expense"; document.getElementById("expenseCancelBtn").style.display="none"; updateCalcFields(); } function getSelectedParticipants(){ return [...document.querySelectorAll(".participant:checked")] .map(x=>x.value); } function saveExpense(){ const editingId= document.getElementById("editingExpenseId").value; const type=document.getElementById("calcType").value; const description= document.getElementById("expenseDescription").value.trim(); if(!description){ alert("Expense ka description enter karo."); return; } const participants=getSelectedParticipants(); if(!participants.length){ alert("Kam se kam ek participant select karo."); return; } const paidBy=document.getElementById("paidBy").value; let expense={ id:editingId || uid(), date:document.getElementById("expenseDate").value || today(), category:document.getElementById("expenseCategory").value, description, calcType:type, amount:Number(document.getElementById("expenseAmount").value||0), rate:Number(document.getElementById("expenseRate").value||0), quantity:Number(document.getElementById("expenseQuantity").value||0), unit:document.getElementById("expenseUnit").value || "unit", startDate:document.getElementById("durationStart").value, endDate:document.getElementById("durationEnd").value, durationDays:0, durationUnit:document.getElementById("durationUnit").value, paidBy, participants, notes:document.getElementById("expenseNotes").value.trim(), createdAt:Date.now(), changes:[] }; if(type==="rate_days"){ if(!expense.startDate || !expense.endDate){ alert("Duration ke liye start aur end date dono select karo."); return; } expense.durationDays= daysBetweenInclusive( expense.startDate, expense.endDate ); if(expense.durationDays<=0){ alert("End date start date se pehle nahi ho sakti."); return; } expense.date=expense.startDate; } const total=getExpenseTotal(expense); if(total<=0){ alert("Amount 0 se greater hona chahiye."); return; } /* Editing existing expense */ if(editingId){ const index=data.expenses.findIndex( e=>e.id===editingId ); if(index<0){ alert("Expense nahi mila."); return; } const old=data.expenses[index]; const settledTotal= data.settlements.reduce((sum,s)=> sum+(s.allocations||[]) .filter(a=>a.expenseId===editingId) .reduce((x,a)=>x+Number(a.amount||0),0) ,0); /* If already settled, don't allow changing payer/participants */ if(settledTotal>0.005){ if( old.paidBy!==expense.paidBy || JSON.stringify(old.participants.slice().sort()) !== JSON.stringify(expense.participants.slice().sort()) ){ alert( "Is expense ka kuch amount already settled hai. "+ "Payer/participants change nahi kar sakte." ); return; } const oldEdge=getExpenseDebtEdges(old)[0]; const newEdge=getExpenseDebtEdges(expense)[0]; if(oldEdge && newEdge){ const newDebt=newEdge.amount; if(newDebt+0.005<settledTotal){ alert( "New amount already settled amount se kam hai. "+ "Pehle related settlement adjust/delete karo." ); return; } } } expense.createdAt=old.createdAt; expense.changes=old.changes || []; const oldTotal=getExpenseTotal(old); const oldDays=getExpenseDays(old); const newDays=getExpenseDays(expense); if( oldTotal!==total || oldDays!==newDays ){ expense.changes.push({ date:today(), oldTotal, newTotal:total, oldDays, newDays, note: oldDays && newDays && oldDays!==newDays ? `Duration changed from ${oldDays} to ${newDays}` : "Expense amount updated" }); } data.expenses[index]=expense; saveData(); clearExpenseForm(); renderAll(); alert("Expense updated successfully."); return; } data.expenses.push(expense); saveData(); clearExpenseForm(); renderAll(); alert("Expense added successfully."); } function editExpense(id){ const e=data.expenses.find(x=>x.id===id); if(!e) return; showPage("expenses"); document.getElementById("editingExpenseId").value=e.id; document.getElementById("expenseFormTitle").textContent="✏️ Edit Expense"; document.getElementById("expenseDate").value=e.date; document.getElementById("expenseCategory").value=e.category; document.getElementById("expenseDescription").value=e.description; document.getElementById("calcType").value=e.calcType; document.getElementById("expenseAmount").value=e.amount || ""; document.getElementById("expenseRate").value=e.rate || ""; document.getElementById("expenseQuantity").value=e.quantity || 1; document.getElementById("expenseUnit").value=e.unit || "unit"; document.getElementById("dayRate").value=e.rate || ""; document.getElementById("durationStart").value=e.startDate || e.date; document.getElementById("durationEnd").value=e.endDate || e.date; document.getElementById("durationUnit").value=e.durationUnit || "day"; document.getElementById("paidBy").value=e.paidBy; document.getElementById("expenseNotes").value=e.notes || ""; renderParticipantChecks(e.participants || []); document.getElementById("expenseSaveBtn").textContent="💾 Update Expense"; document.getElementById("expenseCancelBtn").style.display="block"; updateCalcFields(); window.scrollTo({ top:0, behavior:"smooth" }); } function cancelExpenseEdit(){ clearExpenseForm(); } function deleteExpense(id){ const settled=data.settlements.some(s=> (s.allocations||[]).some(a=> a.expenseId===id && Number(a.amount)>0 ) ); if(settled){ alert( "Is expense ka settlement ho chuka hai. "+ "Pehle related settlement history delete/adjust karo." ); return; } if(!confirm("Kya ye expense delete karna hai?")) return; data.expenses= data.expenses.filter(e=>e.id!==id); saveData(); renderAll(); } /* ========================================================= EXPENSE DISPLAY ========================================================= */ function expenseCalculationText(e){ const total=getExpenseTotal(e); if(e.calcType==="total"){ return `Total Amount = <b>${money(total)}</b>`; } if(e.calcType==="rate_quantity"){ return `${money(e.rate)} × ${e.quantity} ${esc(e.unit)} = <b>${money(total)}</b>`; } const days=getExpenseDays(e); return `${money(e.rate)} / ${esc(e.durationUnit)} × ${days} = <b>${money(total)}</b><br> ${dateText(e.startDate)} → ${dateText(e.endDate)}`; } function renderExpenseList(){ const box=document.getElementById("expenseList"); document.getElementById("expenseCount").textContent= `${data.expenses.length} item${data.expenses.length===1?"":"s"}`; if(!data.expenses.length){ box.innerHTML= `<div class="empty">Abhi koi expense add nahi hua.</div>`; return; } const expenses=data.expenses .slice() .sort((a,b)=> String(b.date).localeCompare(String(a.date)) ); box.innerHTML=expenses.map(e=>{ const total=getExpenseTotal(e); const share=getExpenseShare(e); const edges=getExpenseDebtEdges(e); const settledForItem=data.settlements .reduce((sum,s)=> sum+(s.allocations||[]) .filter(a=>a.expenseId===e.id) .reduce((x,a)=>x+Number(a.amount||0),0) ,0); const remainingItem=Math.max( 0, edges.reduce((sum,x)=>sum+x.amount,0)-settledForItem ); let debtText=""; if(e.paidBy==="Company"){ debtText= `<span class="badge">Company Paid — No Personal Debt</span>`; }else if(edges.length){ debtText=edges.map(edge=>{ const settled=getSettledAmountForExpense( e, edge.from, edge.to ); const rem=Math.max( 0, edge.amount-settled ); return ` <div class="calc-box"> <b>${esc(edge.from)}</b> owes <b>${esc(edge.to)}</b> ${money(edge.amount)} <br> <span class="muted"> Already settled: ${money(settled)} • Remaining: ${money(rem)} </span> </div> `; }).join(""); }else{ debtText= `<span class="badge">No personal debt</span>`; } const history=e.changes?.length ? ` <div class="muted"> <b>Update History:</b> ${e.changes.map(c=> `<div>${esc(c.note)} — ${money(c.oldTotal)} → ${money(c.newTotal)}</div>` ).join("")} </div> ` :""; return ` <div class="expense-card"> <div class="expense-top"> <div> <div class="expense-title"> ${esc(e.description)} </div> <div class="muted"> ${esc(e.category)} • ${dateText(e.date)} </div> </div> <div class="amount"> ${money(total)} </div> </div> <div class="calc-box"> ${expenseCalculationText(e)} </div> <div> <span class="badge"> Paid by: ${esc(e.paidBy)} </span> <span class="badge"> Shared: ${e.participants.map(esc).join(", ")} </span> <span class="badge"> Share: ${money(share)} / person </span> </div> ${debtText} ${e.notes ? `<div class="muted">📝 ${esc(e.notes)}</div>` :"" } ${history} <div style="margin-top:8px"> <button class="small-btn secondary" onclick="editExpense('${e.id}')"> ✏️ Edit / Extend </button> <button class="small-btn" style="background:#ffe5e2;color:#a5261c" onclick="deleteExpense('${e.id}')"> 🗑 Delete </button> </div> </div> `; }).join(""); } /* ========================================================= DASHBOARD CALCULATIONS ========================================================= */ function getTotalExpense(){ return data.expenses.reduce( (sum,e)=>sum+getExpenseTotal(e), 0 ); } function getCompanyPaid(){ return data.expenses .filter(e=>e.paidBy==="Company") .reduce((sum,e)=>sum+getExpenseTotal(e),0); } function getPaidBy(person){ return data.expenses .filter(e=>e.paidBy===person) .reduce((sum,e)=>sum+getExpenseTotal(e),0); } function getPersonalShare(person){ return data.expenses .filter(e=> e.paidBy!=="Company" && (e.participants||[]).includes(person) ) .reduce((sum,e)=>sum+getExpenseShare(e),0); } function renderDashboard(){ const total=getTotalExpense(); const company=getCompanyPaid(); document.getElementById("totalExpense").textContent= money(total); document.getElementById("companyPaid").textContent= money(company); document.getElementById("myPaid").textContent= money(getPaidBy("Me")); const others=data.people .filter(p=>p!=="Me") .reduce((sum,p)=>sum+getPaidBy(p),0); document.getElementById("othersPaid").textContent= money(others); /* Person summary */ const summary=document.getElementById("personSummary"); summary.innerHTML=data.people.map(person=>{ const paid=getPaidBy(person); const share=getPersonalShare(person); let receive=0; let pay=0; data.people .filter(p=>p!==person) .forEach(other=>{ const net=pairOutstanding(person,other); if(net>0){ pay+=net; }else if(net<0){ receive+=Math.abs(net); } }); return ` <div class="person-row"> <div class="flex"> <b>${esc(person)}</b> <span>${money(paid)} paid</span> </div> <div class="muted"> Personal share: ${money(share)} </div> <div> ${pay>0 ? `<span class="red">Pay ${money(pay)}</span>` :"" } ${receive>0 ? `<span class="green">Receive ${money(receive)}</span>` :"" } ${pay===0 && receive===0 ? `<span class="green">Clear ✓</span>` :"" } </div> </div> `; }).join(""); /* Category summary */ const cats={}; data.expenses.forEach(e=>{ const c=e.category || "Other"; if(!cats[c]){ cats[c]={ total:0, count:0 }; } cats[c].total+=getExpenseTotal(e); cats[c].count++; }); const catBox=document.getElementById("categorySummary"); const keys=Object.keys(cats); catBox.innerHTML=keys.length ? keys.map(c=>` <div class="person-row"> <div class="flex"> <b>${esc(c)}</b> <b>${money(cats[c].total)}</b> </div> <div class="muted"> ${cats[c].count} expense${cats[c].count===1?"":"s"} </div> </div> `).join("") : `<div class="empty">No expenses.</div>`; renderOutstandingBox( document.getElementById("dashboardOutstanding") ); } /* ========================================================= OUTSTANDING BREAKDOWN ========================================================= */ function getNetPairDirections(){ const pairs={}; const names=data.people; names.forEach(a=>{ names.forEach(b=>{ if(a===b) return; const key=[a,b].sort().join("|||"); if(!pairs[key]){ pairs[key]={ a:[a,b].sort()[0], b:[a,b].sort()[1] }; } }); }); return Object.values(pairs) .map(pair=>{ const ab=pairOutstanding(pair.a,pair.b); if(ab>0){ return { from:pair.a, to:pair.b, amount:ab }; } if(ab<0){ return { from:pair.b, to:pair.a, amount:Math.abs(ab) }; } return null; }) .filter(Boolean); } function getBreakdownForPair(from,to){ const items=[]; data.expenses.forEach(e=>{ const edges=getExpenseDebtEdges(e); edges.forEach(edge=>{ if(edge.from!==from || edge.to!==to) return; const settled=getSettledAmountForExpense( e, from, to ); const remaining=Math.max( 0, edge.amount-settled ); if(remaining>0.005){ items.push({ expense:e, amount:remaining, gross:edge.amount, settled }); } }); }); return items; } function renderOutstandingBox(box){ const dirs=getNetPairDirections(); if(!dirs.length){ box.innerHTML= `<div class="success-box"> ✅ All personal settlements are clear. </div>`; return; } box.innerHTML=dirs.map(d=>{ const items=getBreakdownForPair( d.from, d.to ); return ` <div class="expense-card"> <div class="flex"> <b>${esc(d.from)} → ${esc(d.to)}</b> <b class="green">${money(d.amount)}</b> </div> <div class="muted"> Current outstanding </div> <div class="divider"></div> ${items.map(item=>{ const e=item.expense; let extra=""; if(e.calcType==="rate_days"){ extra= `${getExpenseDays(e)} ${e.durationUnit}${getExpenseDays(e)>1?"s":""}`; } if(e.calcType==="rate_quantity"){ extra= `${e.quantity} ${e.unit}`; } return ` <div class="breakdown-item"> <div class="flex"> <b>${esc(e.category)} — ${esc(e.description)}</b> <b>${money(item.amount)}</b> </div> <div class="muted"> ${extra ? extra+" • ":""} Original debt ${money(item.gross)} </div> <div class="muted"> Already settled ${money(item.settled)} </div> </div> `; }).join("")} </div> `; }).join(""); } /* ========================================================= SETTLEMENT ========================================================= */ function populateSettlementPeople(){ const from=document.getElementById("settlementFrom"); const to=document.getElementById("settlementTo"); const oldFrom=from.value; const oldTo=to.value; from.innerHTML=data.people .map(p=>`<option>${esc(p)}</option>`) .join(""); to.innerHTML=data.people .map(p=>`<option>${esc(p)}</option>`) .join(""); if(oldFrom && data.people.includes(oldFrom)){ from.value=oldFrom; } if(oldTo && data.people.includes(oldTo)){ to.value=oldTo; } if(from.value===to.value){ const other=data.people.find( p=>p!==from.value ); if(other) to.value=other; } updateSettlementHint(); } function updateSettlementHint(){ const from=document.getElementById("settlementFrom").value; const to=document.getElementById("settlementTo").value; if(!from || !to || from===to){ document.getElementById("settlementHint").textContent= "From aur To alag person hone chahiye."; return; } const amount=pairOutstanding(from,to); if(amount>0){ document.getElementById("settlementHint").innerHTML= `<b>${esc(from)}</b> currently owes <b>${esc(to)}</b> ${money(amount)}.`; }else if(amount<0){ document.getElementById("settlementHint").innerHTML= `<b>${esc(to)}</b> currently owes <b>${esc(from)}</b> ${money(Math.abs(amount))}.`; }else{ document.getElementById("settlementHint").textContent= "In dono ke beech abhi koi outstanding debt nahi hai."; } } function addSettlement(){ const date= document.getElementById("settlementDate").value || today(); const from= document.getElementById("settlementFrom").value; const to= document.getElementById("settlementTo").value; const amount= Number(document.getElementById("settlementAmount").value||0); const note= document.getElementById("settlementNote").value.trim(); if(!from || !to || from===to){ alert("From aur To alag select karo."); return; } if(amount<=0){ alert("Settlement amount enter karo."); return; } const currentDebt=pairOutstanding(from,to); if(currentDebt<=0.005){ alert( `${from} → ${to} ke liye current outstanding nahi hai.` ); return; } if(amount>currentDebt+0.005){ alert( `Maximum current outstanding ${money(currentDebt)} hai.` ); return; } const allocation=allocateSettlement( from, to, amount ); if( allocation.remaining>0.01 || !allocation.allocations.length ){ alert( "Settlement ko existing item debts se allocate nahi kar paaya." ); return; } data.settlements.push({ id:uid(), date, from, to, amount, note, allocations:allocation.allocations }); saveData(); document.getElementById("settlementAmount").value=""; document.getElementById("settlementNote").value=""; renderAll(); alert( `Settlement saved.\n${from} → ${to}: ${money(amount)}` ); } function deleteSettlement(id){ if(!confirm( "Kya ye settlement history entry delete karni hai?" )) return; data.settlements= data.settlements.filter(s=>s.id!==id); saveData(); renderAll(); } function renderSettlement(){ renderOutstandingBox( document.getElementById("settlementOutstanding") ); const box=document.getElementById("settlementHistory"); if(!data.settlements.length){ box.innerHTML= `<div class="empty">Abhi koi settlement history nahi hai.</div>`; return; } const list=data.settlements .slice() .sort((a,b)=> String(b.date).localeCompare(String(a.date)) ); box.innerHTML=list.map(s=>{ const allocationText=(s.allocations||[]) .map(a=>{ const e=data.expenses.find( x=>x.id===a.expenseId ); return e ? `${e.category} — ${e.description} ${money(a.amount)}` : `Deleted item ${money(a.amount)}`; }) .join(" + "); return ` <div class="settlement-row"> <div class="flex"> <b>${esc(s.from)} → ${esc(s.to)}</b> <b class="green">${money(s.amount)}</b> </div> <div class="muted"> ${dateText(s.date)} ${s.note ? " • "+esc(s.note):""} </div> <div class="calc-box"> <b>Covered:</b> ${esc(allocationText || "No allocation details")} </div> <button class="small-btn" style="background:#ffe5e2;color:#a5261c" onclick="deleteSettlement('${s.id}')"> 🗑 Delete </button> </div> `; }).join(""); } /* ========================================================= COMPLETE TRIP ========================================================= */ function tripTotalOutstanding(){ return getNetPairDirections() .reduce((sum,x)=>sum+x.amount,0); } function completeTrip(){ if( !data.trip.name && !data.trip.destination && !data.expenses.length ){ alert("Current trip mein abhi koi data nahi hai."); return; } const outstanding=tripTotalOutstanding(); let message= "Trip History mein save karne ke baad current trip reset ho jayega.\n\n"; if(outstanding>0){ message+= `⚠️ Current personal outstanding: ${money(outstanding)}\n\n`; }else{ message+= "✅ Personal settlement clear hai.\n\n"; } message+= "Kya tum is trip ko COMPLETE karke History mein save karna chahte ho?"; if(!confirm(message)) return; const archived={ id:uid(), completedAt:new Date().toISOString(), trip:JSON.parse(JSON.stringify(data.trip)), people:JSON.parse(JSON.stringify(data.people)), expenses:JSON.parse(JSON.stringify(data.expenses)), settlements:JSON.parse(JSON.stringify(data.settlements)) }; data.history.unshift(archived); /* New blank trip */ data.trip={ name:"", destination:"", start:"", end:"", approved:0 }; data.people=["Me"]; data.expenses=[]; data.settlements=[]; saveData(); clearExpenseForm(); showPage("dashboard"); renderAll(); alert( "🎉 Trip successfully completed!\n\n"+ "Saari details Trip History mein save ho gayi hain." ); } /* ========================================================= TRIP HISTORY ========================================================= */ function renderTripHistory(){ const box=document.getElementById("tripHistoryList"); if(!data.history.length){ box.innerHTML= `<div class="empty"> 🕘 Abhi koi completed trip history nahi hai. </div>`; return; } box.innerHTML=data.history.map((h,index)=>{ const total=h.expenses.reduce( (sum,e)=>sum+getExpenseTotal(e), 0 ); const company=h.expenses .filter(e=>e.paidBy==="Company") .reduce((sum,e)=>sum+getExpenseTotal(e),0); const settlementTotal=h.settlements.reduce( (sum,s)=>sum+Number(s.amount||0), 0 ); return ` <div class="history-card completed"> <div class="flex"> <div> <b>${esc(h.trip.name || "Unnamed Trip")}</b> <div class="muted"> ${esc(h.trip.destination || "Destination not set")} </div> </div> <span class="badge">COMPLETED</span> </div> <div class="divider"></div> <div class="grid"> <div class="stat"> <div class="label">Trip Dates</div> <b> ${dateText(h.trip.start)} ${h.trip.end ? " → "+dateText(h.trip.end):""} </b> </div> <div class="stat"> <div class="label">Total Expense</div> <b>${money(total)}</b> </div> <div class="stat"> <div class="label">Expenses</div> <b>${h.expenses.length}</b> </div> <div class="stat"> <div class="label">Settlements</div> <b>${money(settlementTotal)}</b> </div> </div> <div style="margin-top:10px"> <span class="badge"> 👥 ${h.people.map(esc).join(", ")} </span> <span class="badge"> 🏢 Company: ${money(company)} </span> </div> <div class="muted" style="margin-top:8px"> Completed: ${new Date(h.completedAt).toLocaleString("en-IN")} </div> <div style="margin-top:10px"> <button class="small-btn secondary" onclick="viewHistory('${h.id}')"> 👁 View Full Trip </button> <button class="small-btn secondary" onclick="exportHistoryTrip('${h.id}')"> 📤 Export </button> <button class="small-btn" style="background:#ffe5e2;color:#a5261c" onclick="deleteHistoryTrip('${h.id}')"> 🗑 Delete </button> </div> </div> `; }).join(""); } function viewHistory(id){ const h=data.history.find(x=>x.id===id); if(!h) return; const box=document.getElementById("historyDetail"); const total=h.expenses.reduce( (sum,e)=>sum+getExpenseTotal(e), 0 ); const company=h.expenses .filter(e=>e.paidBy==="Company") .reduce((sum,e)=>sum+getExpenseTotal(e),0); const personalTotal=total-company; const settlementTotal=h.settlements.reduce( (sum,s)=>sum+Number(s.amount||0), 0 ); box.innerHTML=` <div class="card"> <div class="flex"> <div> <h2>📋 ${esc(h.trip.name || "Trip")}</h2> <div class="muted"> ${esc(h.trip.destination || "")} </div> </div> <button class="secondary" onclick="closeHistoryDetail()"> ✕ Close </button> </div> <div class="divider"></div> <div class="grid"> <div class="stat"> <div class="label">Start</div> <b>${dateText(h.trip.start)}</b> </div> <div class="stat"> <div class="label">End</div> <b>${dateText(h.trip.end)}</b> </div> <div class="stat"> <div class="label">Total</div> <b>${money(total)}</b> </div> <div class="stat"> <div class="label">Personal Expense</div> <b>${money(personalTotal)}</b> </div> <div class="stat"> <div class="label">Company Paid</div> <b>${money(company)}</b> </div> <div class="stat"> <div class="label">Returned</div> <b>${money(settlementTotal)}</b> </div> </div> </div> <div class="card"> <h2>👥 Participants</h2> ${h.people.map(p=> `<span class="badge">${esc(p)}</span>` ).join("")} </div> <div class="card"> <h2>🧾 Complete Expense Details</h2> ${ h.expenses.length ? h.expenses.map(e=>{ const total=getExpenseTotal(e); const share=getExpenseShare(e); return ` <div class="expense-card"> <div class="expense-top"> <div> <div class="expense-title"> ${esc(e.description)} </div> <div class="muted"> ${esc(e.category)} • ${dateText(e.date)} </div> </div> <b>${money(total)}</b> </div> <div class="calc-box"> ${expenseCalculationText(e)} </div> <div class="muted"> Paid by: <b>${esc(e.paidBy)}</b> </div> <div class="muted"> Shared with: <b>${e.participants.map(esc).join(", ")}</b> </div> <div class="muted"> Share per participant: <b>${money(share)}</b> </div> ${ e.notes ? `<div class="muted">📝 ${esc(e.notes)}</div>` :"" } ${ e.changes?.length ? ` <div class="calc-box"> <b>Duration / Update History</b><br> ${e.changes.map(c=> `${esc(c.note)}: ${money(c.oldTotal)} → ${money(c.newTotal)}` ).join("<br>")} </div> ` :"" } </div> `; }).join("") : `<div class="empty">No expenses.</div>` } </div> <div class="card"> <h2>💰 Settlement History</h2> ${ h.settlements.length ? h.settlements.map(s=>{ const covered=(s.allocations||[]) .map(a=>{ const e=h.expenses.find( x=>x.id===a.expenseId ); return e ? `${e.category} — ${e.description}: ${money(a.amount)}` : `Unknown item: ${money(a.amount)}`; }).join(" + "); return ` <div class="settlement-row"> <div class="flex"> <b>${esc(s.from)} → ${esc(s.to)}</b> <b>${money(s.amount)}</b> </div> <div class="muted"> ${dateText(s.date)} </div> ${ s.note ? `<div class="muted">📝 ${esc(s.note)}</div>` :"" } <div class="calc-box"> <b>Covered items:</b><br> ${esc(covered || "Not available")} </div> </div> `; }).join("") : `<div class="empty">No settlements recorded.</div>` } </div> <div class="card"> <h2>📌 Final Trip Status</h2> <div class="success-box"> ✅ This trip was completed and archived. <br><br> The complete record is preserved in Trip History. </div> </div> `; window.scrollTo({ top:document.getElementById("historyDetail").offsetTop-80, behavior:"smooth" }); } function closeHistoryDetail(){ document.getElementById("historyDetail").innerHTML=""; window.scrollTo({ top:0, behavior:"smooth" }); } function deleteHistoryTrip(id){ if(!confirm( "WARNING:\n\n"+ "Ye completed trip history permanently delete ho jayegi.\n"+ "Isko undo nahi kiya ja sakta.\n\n"+ "Delete karna hai?" )) return; data.history= data.history.filter(h=>h.id!==id); saveData(); document.getElementById("historyDetail").innerHTML=""; renderTripHistory(); } /* ========================================================= EXPORT CURRENT / HISTORY TRIP ========================================================= */ function downloadFile(filename,content,type){ const blob=new Blob( [content], {type} ); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>{ URL.revokeObjectURL(url); },1000); } function exportHistoryTrip(id){ const h=data.history.find(x=>x.id===id); if(!h) return; const json=JSON.stringify(h,null,2); const safeName= (h.trip.name || "trip") .replace(/[^a-z0-9]/gi,"_"); downloadFile( `${safeName}_Trip_Report.json`, json, "application/json" ); alert("Trip backup exported."); } function exportCurrentTrip(){ const current={ trip:data.trip, people:data.people, expenses:data.expenses, settlements:data.settlements }; downloadFile( "Current_Trip_Backup.json", JSON.stringify(current,null,2), "application/json" ); } /* ========================================================= NAVIGATION ========================================================= */ function showPage(page){ document.querySelectorAll(".page") .forEach(p=>p.classList.remove("active")); document.getElementById(page) .classList.add("active"); document.querySelectorAll("nav button") .forEach(b=>b.classList.remove("active")); const map={ dashboard:"navDashboard", expenses:"navExpenses", settlement:"navSettlement", history:"navHistory" }; if(map[page]){ document.getElementById(map[page]) .classList.add("active"); } if(page==="history"){ renderTripHistory(); } window.scrollTo({ top:0, behavior:"smooth" }); } /* ========================================================= RENDER ALL ========================================================= */ function renderAll(){ loadTripForm(); renderPeople(); populatePaidBy(); renderParticipantChecks( document.getElementById("editingExpenseId").value ? getSelectedParticipants() : ["Me"] ); populateSettlementPeople(); renderDashboard(); renderExpenseList(); renderSettlement(); renderTripHistory(); document.getElementById("noTripAlert").style.display= ( !data.trip.name && !data.trip.destination && !data.expenses.length ) ? "block" : "none"; document.getElementById("headerTripName").textContent= data.trip.name || "New Trip"; } /* ========================================================= INITIALIZE ========================================================= */ loadData(); document.addEventListener("DOMContentLoaded",()=>{ document.getElementById("expenseDate").value=today(); document.getElementById("settlementDate").value=today(); document.getElementById("settlementFrom") .addEventListener("change",updateSettlementHint); document.getElementById("settlementTo") .addEventListener("change",updateSettlementHint); document.getElementById("settlementAmount") .addEventListener("input",updateSettlementHint); document.getElementById("expenseAmount") .addEventListener("input",previewCalculation); document.getElementById("expenseRate") .addEventListener("input",previewCalculation); document.getElementById("expenseQuantity") .addEventListener("input",previewCalculation); document.getElementById("expenseUnit") .addEventListener("input",previewCalculation); clearExpenseForm(); renderAll(); }); </script> <script>
+/* ===== Daily / Monthly (saved inside the same data object, so it is part of every backup) ===== */
+const DCATS=["Food","Travel","Shopping","Bills","Rent","Health","Fun","Other"];
+const $d=id=>document.getElementById(id);
+function dly(){if(!Array.isArray(data.daily))data.daily=[];return data.daily}
+function addDaily(){
+ const a=Number($d("dAmount").value||0);
+ if(a<=0){alert("Enter the amount.");return}
+ dly().push({id:uid(),type:$d("dType").value,amount:a,category:$d("dCat").value||"Other",date:$d("dDate").value||today(),note:$d("dNote").value.trim()});
+ saveData();$d("dAmount").value="";$d("dNote").value="";renderAll();
+}
+function delDaily(id){if(!confirm("Delete this entry?"))return;data.daily=dly().filter(x=>x.id!==id);saveData();renderAll()}
+const dEx=x=>x.type==="Expense",dSum=(a,f)=>a.filter(f).reduce((s,x)=>s+Number(x.amount||0),0);
+const dStat=(l,v,c)=>`<div class="stat"><div class="label">${l}</div><div class="value ${c}">${money(v)}</div></div>`;
+function dStats(l){const i=dSum(l,x=>!dEx(x)),e=dSum(l,dEx),b=i-e;return dStat("Total Income",i,"green")+dStat("Total Expense",e,"red")+dStat("Balance",b,b>=0?"green":"red")}
+function renderDaily(){
+ if(!$d("dCat").options.length)$d("dCat").innerHTML=DCATS.map(c=>`<option value="${c}">${c}</option>`).join("");
+ if(!$d("dDate").value)$d("dDate").value=today();
+ if(!$d("dMonth").value)$d("dMonth").value=today().slice(0,7);
+ const m=$d("dMonth").value,all=dly(),l=all.filter(x=>String(x.date).startsWith(m)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ $d("dStats").innerHTML=dStats(l);
+ const by={};l.filter(dEx).forEach(x=>by[x.category]=(by[x.category]||0)+Number(x.amount));
+ const none=`<div class="empty">No entries yet.</div>`;
+ $d("dCatSum").innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="person-row flex"><b>${esc(c)}</b><b class="red">${money(v)}</b></div>`).join("")||none;
+ $d("dList").innerHTML=l.map(x=>`<div class="expense-card"><div class="expense-top"><div><div class="expense-title">${esc(dEx(x)?x.category:x.type)}</div><div class="muted">${dateText(x.date)}${x.note?" • "+esc(x.note):""}</div></div><div class="amount ${dEx(x)?"red":"green"}">${dEx(x)?"-":"+"}${money(x.amount)}</div></div><div style="margin-top:8px"><button class="small-btn" style="background:#ffe5e2;color:#a5261c" onclick="delDaily('${x.id}')">Delete</button></div></div>`).join("")||none;
+ const mm={};all.forEach(x=>{const k=String(x.date).slice(0,7);(mm[k]=mm[k]||[]).push(x)});
+ const ks=Object.keys(mm).sort().reverse();
+ $d("dMonthly").innerHTML=ks.map(k=>`<div class="person-row"><b>${k}</b><div class="grid3" style="margin-top:6px">${dStats(mm[k])}</div></div>`).join("")||none;
+}
+function renderDashDaily(){
+ const m=today().slice(0,7),l=dly().filter(x=>String(x.date).startsWith(m)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ $d("dashMonthLbl").textContent=m;$d("dashMonthStats").innerHTML=dStats(l);
+ $d("dashRecent").innerHTML=l.slice(0,5).map(x=>`<div class="person-row flex"><div><b>${esc(dEx(x)?x.category:x.type)}</b><div class="muted">${dateText(x.date)}</div></div><b class="${dEx(x)?"red":"green"}">${dEx(x)?"-":"+"}${money(x.amount)}</b></div>`).join("")||`<div class="empty">No entries yet.</div>`;
+}
+function jump(id){$d(id).scrollIntoView({behavior:"smooth",block:"start"})}
+function goDaily(){showPage("daily")}
+function exportAll(){downloadFile("Trip_Money_Tracker_Backup.json",JSON.stringify(data,null,2),"application/json");alert("Backup exported.")}
+function importAll(inp){
+ const f=inp.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const x=JSON.parse(r.result);if(!x||typeof x!=="object"||!(x.trip||x.expenses||x.history||x.daily))throw 0;data=x;normalizeData();saveData();renderAll();alert("Backup imported successfully.")}catch(e){alert("Invalid backup file.")}inp.value=""};
+ r.readAsText(f);
+}
+const _ra=renderAll;renderAll=function(){_ra();renderDaily();renderDashDaily()};
+const _sp=showPage;showPage=function(p){
+ _sp(p);const m={daily:"navDaily",about:"navAbout"};if(m[p])$d(m[p]).classList.add("active");
+ const a=document.querySelector("nav button.active");if(a&&a.scrollIntoView)a.scrollIntoView({inline:"center",block:"nearest"});
+};
+
+/* ===== Languages: English (default) + Hindi. To add a language: add it to LANGS and a table to TXT ===== */
+const LANGS={en:"English",hi:"हिन्दी"};
+const TXT={hi:`No expenses added yet.|अभी कोई खर्च नहीं जोड़ा।
+No settlement history yet.|अभी कोई हिसाब का इतिहास नहीं है।
+🕘 No completed trip history yet.|🕘 अभी कोई पूरी हुई ट्रिप का इतिहास नहीं है।
+All completed trips are saved here permanently. You can open any old trip at any time to see its complete details.|पूरी हुई सभी ट्रिप यहाँ हमेशा के लिए सेव रहेंगी। किसी भी पुरानी ट्रिप को कभी भी खोलकर पूरी जानकारी देख सकते हैं।
+Once the trip is completed, all its details are saved permanently in Trip History and the tracker automatically starts a new blank trip.|ट्रिप पूरी होने पर उसकी सारी जानकारी हमेशा के लिए ट्रिप इतिहास में सेव हो जाएगी और ट्रैकर अपने आप नई खाली ट्रिप शुरू कर देगा।
+From and To must be different people.|'किससे' और 'किसको' अलग-अलग व्यक्ति होने चाहिए।
+Enter the expense description.|खर्च का विवरण डालें।
+Enter the settlement amount.|हिसाब की रकम डालें।
+This person is already added.|यह सदस्य पहले से जुड़ा है।
+Enter the person's name.|सदस्य का नाम डालें।
+This person is used in existing expenses. Edit those expenses first.|यह सदस्य मौजूदा खर्चों में है। पहले वे खर्चे एडिट करें।
+'Me' cannot be removed.|'Me' को हटाया नहीं जा सकता।
+Delete this expense?|यह खर्च हटाना है?
+Delete this settlement history entry?|यह हिसाब की एंट्री हटानी है?
+Select at least one participant.|कम से कम एक सदस्य चुनें।
+Select both start and end date for the duration.|अवधि के लिए शुरू और अंतिम दोनों तारीखें चुनें।
+End date cannot be before the start date.|अंतिम तारीख शुरू तारीख से पहले नहीं हो सकती।
+Amount must be greater than 0.|रकम 0 से ज़्यादा होनी चाहिए।
+Expense not found.|खर्च नहीं मिला।
+Part of this expense is already settled.|इस खर्च का कुछ हिस्सा पहले ही चुकाया जा चुका है।
+You cannot change the payer or participants.|किसने दिया या कौन-कौन शामिल हैं, यह नहीं बदल सकते।
+The new amount is less than the amount already settled.|नई रकम पहले से चुकाई रकम से कम है।
+First adjust or delete the related settlement.|पहले उससे जुड़ा हिसाब ठीक करें या हटाएं।
+This expense has already been settled.|इस खर्च का हिसाब हो चुका है।
+First delete or adjust the related settlement history.|पहले उससे जुड़ा हिसाब का इतिहास हटाएं या ठीक करें।
+Select different people for From and To.|'किससे' और 'किसको' में अलग-अलग व्यक्ति चुनें।
+Could not allocate the settlement against the existing item debts.|हिसाब को मौजूदा आइटम-बकाया से जोड़ा नहीं जा सका।
+There is no data in the current trip yet.|मौजूदा ट्रिप में अभी कोई डेटा नहीं है।
+After saving to Trip History, the current trip will be reset.|ट्रिप इतिहास में सेव करने के बाद मौजूदा ट्रिप रीसेट हो जाएगी।
+✅ Personal settlement is clear.|✅ निजी हिसाब बराबर है।
+Do you want to COMPLETE this trip and save it to History?|क्या आप इस ट्रिप को पूरी करके इतिहास में सेव करना चाहते हैं?
+All details have been saved in Trip History.|सारी जानकारी ट्रिप इतिहास में सेव हो गई है।
+This completed trip history will be deleted permanently.|यह पूरी हुई ट्रिप का इतिहास हमेशा के लिए हट जाएगा।
+This cannot be undone.|इसे वापस नहीं किया जा सकता।
+Do you want to delete it?|क्या आप इसे हटाना चाहते हैं?
+WARNING:|चेतावनी:
+🎉 Trip successfully completed!|🎉 ट्रिप सफलतापूर्वक पूरी हुई!
+Trip details saved.|ट्रिप विवरण सेव हो गया।
+Expense updated successfully.|खर्च सफलतापूर्वक अपडेट हुआ।
+Expense added successfully.|खर्च सफलतापूर्वक जुड़ गया।
+Trip backup exported.|ट्रिप बैकअप एक्सपोर्ट हुआ।
+Settlement saved.|हिसाब सेव हो गया।
+Expense amount updated|खर्च की रकम बदली गई
+Duration calculation pending.|अवधि की गणना बाकी है।
+Amount ₹|रकम ₹
+Approved / Planned Budget ₹|मंज़ूर / प्लान बजट ₹
+COMPLETED|पूरी हुई
+Calculation Type|गणना का प्रकार
+Calculation preview will appear here.|गणना की झलक यहाँ दिखेगी।
+Cancel Edit|एडिट रद्द करें
+Category|श्रेणी
+Clear ✓|साफ़ ✓
+Company|कंपनी
+Company Paid|कंपनी ने दिया
+Company Paid — No Personal Debt|कंपनी ने दिया — कोई निजी बकाया नहीं
+Convenience|कन्वेयंस
+Covered:|शामिल:
+Current outstanding|अभी का बकाया
+Dashboard|डैशबोर्ड
+Date|तारीख
+Day|दिन
+Description / What is this payment for?|विवरण / यह भुगतान किसलिए है?
+Destination|गंतव्य
+Duration / Update History|अवधि / बदलाव का इतिहास
+Duration Unit|अवधि की इकाई
+Duration:|अवधि:
+End|अंत
+End Date|अंतिम तारीख
+Enter start date, end date and rate.|शुरू तारीख, अंतिम तारीख और दर डालें।
+Expense Date|खर्च की तारीख
+Expenses|खर्चे
+Food|खाना
+From|किससे
+Hotel|होटल
+My Paid|मैंने दिया
+Night|रात
+No active trip. Start a new trip below.|कोई चालू ट्रिप नहीं। नीचे नई ट्रिप शुरू करें।
+No allocation details|आवंटन की जानकारी नहीं
+No expenses.|कोई खर्च नहीं।
+No settlements recorded.|कोई हिसाब-भुगतान दर्ज नहीं।
+Note|नोट
+Notes|नोट्स
+Other|अन्य
+Others Paid|दूसरों ने दिया
+Paid By|किसने दिया
+Paid by:|किसने दिया:
+Participants / Shared With|सदस्य / किनके बीच बंटा
+Personal Expense|निजी खर्च
+Quantity|मात्रा
+Rate × Days / Duration|दर × दिन / अवधि
+Rate × Quantity|दर × मात्रा
+Rate ₹|दर ₹
+Rate ₹ per day|दर ₹ प्रति दिन
+Returned|लौटाया
+Scooty|स्कूटी
+Settlement|हिसाब
+Settlements|हिसाब
+Share per participant:|प्रति सदस्य हिस्सा:
+Shared with:|किनके बीच बंटा:
+Start|शुरू
+Start Date|शुरू तारीख
+The complete record is preserved in Trip History.|पूरा रिकॉर्ड ट्रिप इतिहास में सुरक्षित है।
+To|किसको
+Total|कुल
+Total Amount|कुल रकम
+Total Amount =|कुल रकम =
+Total Expense|कुल खर्च
+Total Trip Expense|ट्रिप का कुल खर्च
+Travel|सफर
+Trip Dates|ट्रिप की तारीखें
+Trip End|ट्रिप समाप्ति
+Trip History|ट्रिप इतिहास
+Trip Name|ट्रिप का नाम
+Trip Start|ट्रिप शुरू
+Unit|इकाई
+Update History:|बदलाव का इतिहास:
+Already settled|पहले से चुकाया
+currently owes|अभी भुगतान करेगा →
+owes|भुगतान करेगा →
+✅ All personal settlements are clear.|✅ सभी निजी हिसाब बराबर हैं।
+✅ Complete This Trip & Save to History|✅ यह ट्रिप पूरी करें और इतिहास में सेव करें
+✅ This trip was completed and archived.|✅ यह ट्रिप पूरी होकर सेव हो चुकी है।
+✏️ Edit / Extend|✏️ एडिट / बढ़ाएं
+✏️ Edit Expense|✏️ खर्च एडिट करें
+✕ Close|✕ बंद करें
+➕ Add Expense|➕ खर्च जोड़ें
+👁 View Full Trip|👁 पूरी ट्रिप देखें
+👥 Participants|👥 सदस्य
+💰 Record Settlement|💰 हिसाब दर्ज करें
+💰 Settlement History|💰 हिसाब का इतिहास
+💸 Current Outstanding|💸 अभी का बकाया
+💸 Record Return / Settlement|💸 वापसी / हिसाब दर्ज करें
+💾 Save Expense|💾 खर्च सेव करें
+💾 Save Trip Details|💾 ट्रिप विवरण सेव करें
+💾 Update Expense|💾 खर्च अपडेट करें
+📂 Category Summary|📂 श्रेणी सारांश
+📊 Person Summary|📊 सदस्य सारांश
+📌 Current Item-wise Outstanding|📌 आइटम-वार अभी का बकाया
+📌 Final Trip Status|📌 ट्रिप की अंतिम स्थिति
+📜 Settlement History|📜 हिसाब का इतिहास
+📤 Export|📤 एक्सपोर्ट
+🔐 Trip Completion|🔐 ट्रिप पूरी करना
+🗑 Delete|🗑 हटाएं
+🧳 Current Trip|🧳 मौजूदा ट्रिप
+🧾 All Expenses|🧾 सभी खर्चे
+🧾 Complete Expense Details|🧾 खर्च का पूरा विवरण
+＋ Add Person|＋ सदस्य जोड़ें
+Add person e.g. Arnab|सदस्य जोड़ें जैसे Arnab
+Example: Goa|उदाहरण: गोवा
+Example: Goa Trip|उदाहरण: गोवा ट्रिप
+Example: Hotel + Scooty payment returned|उदाहरण: होटल + स्कूटी का भुगतान लौटाया
+Example: Hotel Room / Scooty Rent / Dinner|उदाहरण: होटल रूम / स्कूटी किराया / रात का खाना
+Example: meal / item / person|उदाहरण: खाना / आइटम / व्यक्ति
+Optional details...|वैकल्पिक जानकारी...
+Example: Groceries|उदाहरण: राशन
+📅 Daily / Monthly Expense|📅 रोज़ / मासिक खर्च
+Daily / Monthly|रोज़ / मासिक
+📅 Daily / Monthly|📅 रोज़ / मासिक
+Type|प्रकार
+Expense|खर्च
+Income|आमदनी
+Salary|सैलरी
+Shopping|खरीदारी
+Bills|बिल
+Rent|किराया
+Health|सेहत
+Fun|मनोरंजन
+Add Entry|एंट्री जोड़ें
+Delete|हटाएं
+Month|महीना
+Total Income|कुल आमदनी
+Balance|बचत
+Category Summary|श्रेणी सारांश
+Entries|एंट्रियाँ
+Monthly Summary|मासिक सारांश
+No entries yet.|अभी कोई एंट्री नहीं।
+Delete this entry?|यह एंट्री हटानी है?
+Enter the amount.|रकम डालें।
+🧳 Trip|🧳 ट्रिप
+🧳 Trip ▸|🧳 ट्रिप ▸
+📁 More ▸|📁 और ▸
+📅 This Month|📅 इस महीने
+Recent Entries|हाल की एंट्रियाँ
+Open Daily / Monthly|रोज़ / मासिक खोलें
+📖 How to use (tab by tab)|📖 कैसे इस्तेमाल करें (टैब के हिसाब से)
+Dashboard – set the trip name, dates and people; see the trip and this month's totals together.|डैशबोर्ड – ट्रिप का नाम, तारीखें और लोग डालें; ट्रिप और इस महीने का हिसाब साथ में देखें।
+Daily / Monthly – add daily expense, income or salary and see month-wise totals.|रोज़ / मासिक – रोज़ का खर्च, आमदनी या सैलरी जोड़ें और महीने का कुल हिसाब देखें।
+Expenses – add every trip expense: who paid, how it is calculated and who shares it.|खर्चे – ट्रिप का हर खर्च जोड़ें: किसने दिया, कैसे गिना गया और किनके बीच बंटा।
+Settlement – see who owes whom, record returned money and check the settlement history.|हिसाब – देखें किसको किसे देना है, लौटाया पैसा दर्ज करें और हिसाब का इतिहास देखें।
+Trip History – after "Complete This Trip" the full trip is saved here; you can view or export it.|ट्रिप इतिहास – "यह ट्रिप पूरी करें" के बाद पूरी ट्रिप यहाँ सेव होती है; यहाँ देख या एक्सपोर्ट कर सकते हैं।
+About – credits, links and full backup / restore.|जानकारी – क्रेडिट, लिंक और पूरा बैकअप / रिस्टोर।
+About|जानकारी
+ℹ️ About|ℹ️ जानकारी
+Free & open source (MIT)|मुफ़्त और ओपन सोर्स (MIT)
+Made by|बनाने वाले
+If you like this project, please give credits ⭐|अगर प्रोजेक्ट पसंद आए तो क्रेडिट ज़रूर दें ⭐
+Please keep the credits when you share or modify this project.|शेयर या बदलाव करते समय क्रेडिट बनाए रखें।
+⭐ Star on GitHub|⭐ GitHub पर Star करें
+📸 Follow on Instagram|📸 Instagram पर फ़ॉलो करें
+💾 Backup / Restore|💾 बैकअप / रिस्टोर
+Export a backup before changing your phone or reinstalling the app. It includes trips, history and daily / monthly entries.|फोन बदलने या ऐप दोबारा इंस्टॉल करने से पहले बैकअप एक्सपोर्ट कर लें। इसमें ट्रिप, इतिहास और रोज़ / मासिक एंट्रियाँ सब शामिल हैं।
+Export All Data|सारा डेटा एक्सपोर्ट करें
+Import Backup|बैकअप इम्पोर्ट करें
+Backup exported.|बैकअप एक्सपोर्ट हुआ।
+Backup imported successfully.|बैकअप सफलतापूर्वक इम्पोर्ट हुआ।
+Invalid backup file.|बैकअप फ़ाइल सही नहीं है।
+Total Amount ₹|कुल रकम ₹
+🕘 Trip History|🕘 ट्रिप इतिहास`};
+const ENF=`Abhi koi expense add nahi hua.|No expenses added yet.
+Abhi koi settlement history nahi hai.|No settlement history yet.
+🕘 Abhi koi completed trip history nahi hai.|🕘 No completed trip history yet.
+Complete kiye gaye saare trips yahan permanently saved rahenge. Kisi bhi purane trip ko kabhi bhi open karke complete details dekhi ja sakti hain.|All completed trips are saved here permanently. You can open any old trip at any time to see its complete details.
+Trip complete hone ke baad is trip ki saari details permanent Trip History mein save ho jayengi aur current tracker automatically ek new blank trip bana dega.|Once the trip is completed, all its details are saved permanently in Trip History and the tracker automatically starts a new blank trip.
+From aur To alag person hone chahiye.|From and To must be different people.
+Expense ka description enter karo.|Enter the expense description.
+Settlement amount enter karo.|Enter the settlement amount.
+Ye person already added hai.|This person is already added.
+Person name enter karo.|Enter the person's name.
+Ye person existing expense mein use ho raha hai. Pehle related expenses edit karo.|This person is used in existing expenses. Edit those expenses first.
+Me ko remove nahi kar sakte.|'Me' cannot be removed.
+Kya ye expense delete karna hai?|Delete this expense?
+Kya ye settlement history entry delete karni hai?|Delete this settlement history entry?
+Kam se kam ek participant select karo.|Select at least one participant.
+Duration ke liye start aur end date dono select karo.|Select both start and end date for the duration.
+End date start date se pehle nahi ho sakti.|End date cannot be before the start date.
+Amount 0 se greater hona chahiye.|Amount must be greater than 0.
+Expense nahi mila.|Expense not found.
+Is expense ka kuch amount already settled hai.|Part of this expense is already settled.
+Payer/participants change nahi kar sakte.|You cannot change the payer or participants.
+New amount already settled amount se kam hai.|The new amount is less than the amount already settled.
+Pehle related settlement adjust/delete karo.|First adjust or delete the related settlement.
+Is expense ka settlement ho chuka hai.|This expense has already been settled.
+Pehle related settlement history delete/adjust karo.|First delete or adjust the related settlement history.
+From aur To alag select karo.|Select different people for From and To.
+Settlement ko existing item debts se allocate nahi kar paaya.|Could not allocate the settlement against the existing item debts.
+Current trip mein abhi koi data nahi hai.|There is no data in the current trip yet.
+Trip History mein save karne ke baad current trip reset ho jayega.|After saving to Trip History, the current trip will be reset.
+✅ Personal settlement clear hai.|✅ Personal settlement is clear.
+Kya tum is trip ko COMPLETE karke History mein save karna chahte ho?|Do you want to COMPLETE this trip and save it to History?
+Saari details Trip History mein save ho gayi hain.|All details have been saved in Trip History.
+Ye completed trip history permanently delete ho jayegi.|This completed trip history will be deleted permanently.
+Isko undo nahi kiya ja sakta.|This cannot be undone.
+Delete karna hai?|Do you want to delete it?`;
+(()=>{
+ const parse=(s,o)=>s.split("\n").forEach(l=>{const i=l.indexOf("|");if(i>0)o[l.slice(0,i)]=l.slice(i+1)});
+ const EN={},D={};parse(ENF,EN);for(const k in TXT){D[k]={};parse(TXT[k],D[k])}
+ const RE=[[/^(.+) ke liye current outstanding nahi hai\.$/,"No current outstanding for $1."],[/^Maximum current outstanding (.+) hai\.$/,"Maximum current outstanding is $1."]];
+ const R={hi:[[/^Pay (₹.+)$/,"देना है $1"],[/^Receive (₹.+)$/,"मिलेगा $1"],[/^Personal share: (.+)$/,"निजी हिस्सा: $1"],[/^Share: (.+) \/ person$/,"हिस्सा: $1 / व्यक्ति"],[/^Paid by: (.+)$/,"किसने दिया: $1"],[/^Shared: (.+)$/,"बंटा: $1"],[/^(₹[\d,.]+) paid$/,"$1 दिया"],[/^Already settled:? (.+)$/,"पहले से चुकाया: $1"],[/^Remaining: (.+)$/,"बाकी: $1"],[/^Original debt (.+)$/,"मूल बकाया $1"],[/^Completed: (.+)$/,"पूरी हुई: $1"],[/^🏢 Company: (.+)$/,"🏢 कंपनी: $1"],[/^(\d+) items?$/,"$1 आइटम"],[/^(\d+) expenses?$/,"$1 खर्च"],[/^(\d+) days?$/,"$1 दिन"],[/^(\d+) nights?$/,"$1 रात"],[/^Total Amount = (.+)$/,"कुल रकम = $1"],[/^(.+) \/ night × (.+)$/,"$1 / रात × $2"],[/^(.+) \/ day × (.+)$/,"$1 / दिन × $2"],[/^Duration changed from (\d+) to (\d+)$/,"अवधि $1 से $2 हुई"],[/^⚠️ Current personal outstanding: (.+)$/,"⚠️ अभी का निजी बकाया: $1"],[/^No current outstanding for (.+)\.$/,"$1 के लिए अभी कोई बकाया नहीं।"],[/^Maximum current outstanding is (.+)\.$/,"अभी का अधिकतम बकाया $1 है।"]]};
+ let lang=localStorage.getItem("ec_lang");if(!LANGS[lang])lang="en";
+ function tr(s){
+  let e=EN[s];if(e===undefined){e=s;for(const[r,v]of RE)if(r.test(s)){e=s.replace(r,v);break}}
+  if(lang==="en")return e;
+  const d=D[lang];if(d[e])return d[e];
+  for(const[r,v]of R[lang]||[])if(r.test(e))return e.replace(r,v);
+  for(const sep of[" • "," — "])if(e.includes(sep)){const p=e.split(sep),t=p.map(tr);if(t.join("\u0001")!==p.join("\u0001"))return t.join(sep)}
+  return e;
+ }
+ const O=new WeakMap();
+ function nodeTr(n){
+  const P=n.parentNode;if(!P)return;const pn=P.nodeName;
+  if(pn==="SCRIPT"||pn==="STYLE"||pn==="TEXTAREA"||(pn==="OPTION"&&!P.hasAttribute("value")))return;
+  const v=n.nodeValue,i=O.get(n),o=i&&i.t===v?i.o:v,m=o.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2].replace(/\s+/g," ");
+  if(!core)return;const t=tr(core),out=t===core?o:m[1]+t+m[3];
+  if(out!==v)n.nodeValue=out;if(out!==o)O.set(n,{o,t:out});else O.delete(n);
+ }
+ function attrTr(e){
+  if(!e.getAttribute||!e.hasAttribute("placeholder"))return;
+  const v=e.getAttribute("placeholder"),o=e._pt===v?e._po:v,t=tr(o.trim());
+  e._po=o;e._pt=t;if(t!==v)e.setAttribute("placeholder",t);
+ }
+ function walk(root){
+  const w=document.createTreeWalker(root,5);let n;
+  while(n=w.nextNode())n.nodeType===3?nodeTr(n):attrTr(n);
+  if(root.nodeType===1)attrTr(root);
+ }
+ const ob=new MutationObserver(rs=>rs.forEach(r=>{
+  if(r.type==="characterData")nodeTr(r.target);
+  else r.addedNodes.forEach(n=>n.nodeType===3?nodeTr(n):walk(n));
+ }));
+ const sel=$d("langSel");
+ sel.innerHTML=Object.keys(LANGS).map(k=>`<option value="${k}">${LANGS[k]}</option>`).join("");
+ sel.value=lang;document.documentElement.lang=lang;
+ sel.onchange=()=>{lang=sel.value;localStorage.setItem("ec_lang",lang);document.documentElement.lang=lang;walk(document.body)};
+ const A=window.alert.bind(window),C=window.confirm.bind(window);
+ const tm2=s=>String(s).split("\n").map(l=>{const c=l.trim();if(!c)return l;const whole=tr(c);if(whole!==c)return l.replace(c,()=>whole);return l.replace(c,()=>c.split(/(?<=[.!?])\s+/).map(tr).join(" "))}).join("\n");
+ window.alert=m=>A(tm2(m));window.confirm=m=>C(tm2(m));
+ walk(document.body);
+ ob.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+
+</body> </html> 
